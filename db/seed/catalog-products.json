@@ -1,0 +1,1622 @@
+{
+  "extractedAt": "2026-12-14T10:03:32.435Z",
+  "products": [
+    {
+      "id": "savannah-plunge-bra",
+      "brand": "SAINT ROMAN ATELIER",
+      "title": "Savannah Lace Plunge Balconette Bra",
+      "subtitle": "Non-Wired Comfort & Calais Lace",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Balconette",
+      "price": 2199,
+      "originalPrice": 3499,
+      "discountPercent": 37,
+      "badge": "BESTSELLER • ATELIER",
+      "badgeTone": "dark",
+      "rating": 4.9,
+      "reviewCount": 184,
+      "recommendPercent": 96,
+      "image": "@image:pdHeroModel",
+      "gallery": [
+        "@image:pdHeroModel",
+        "@image:pdThumb1",
+        "@image:pdThumb2",
+        "@image:pdThumb3",
+        "@image:pdThumb4",
+        "@image:pdThumb5"
+      ],
+      "colors": [
+        {
+          "name": "Champagne Nude",
+          "hex": "#E8D5BE"
+        },
+        {
+          "name": "Obsidian Noir",
+          "hex": "#141414"
+        },
+        {
+          "name": "Bordeaux",
+          "hex": "#631D28"
+        },
+        {
+          "name": "Alabaster",
+          "hex": "#F6F4EF"
+        },
+        {
+          "name": "Raw Taupe",
+          "hex": "#9D8E7C"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "32C",
+        "34B",
+        "34C",
+        "34D",
+        "36B",
+        "36C",
+        "38D"
+      ],
+      "popularSize": "34B",
+      "fabric": "22-Momme Mulberry Silk & Calais Lace",
+      "highlights": [
+        "Hand-loomed Calais Lace",
+        "22-Momme Mulberry Silk",
+        "Hypoallergenic Wire"
+      ],
+      "description": "Handcrafted in limited numbered runs with delicate French Chantilly scallops and pure Grade 6A Mulberry silk lining. Engineered for gentle, weightless lift without pressure points.",
+      "isBestseller": true,
+      "isNew": true,
+      "isOffer": true
+    },
+    {
+      "id": "savannah-lace-bra",
+      "brand": "SAINT ROMAN ATELIER",
+      "title": "Savannah Lace Bra",
+      "subtitle": "Non-Wired Comfort",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Wireless & Soft Cup",
+      "price": 1799,
+      "originalPrice": 2499,
+      "discountPercent": 28,
+      "badge": "LACE",
+      "badgeTone": "dark",
+      "rating": 4.8,
+      "reviewCount": 124,
+      "recommendPercent": 94,
+      "image": "@image:prodSavannahLaceBra",
+      "colors": [
+        {
+          "name": "Champagne Nude",
+          "hex": "#E8D5BE"
+        },
+        {
+          "name": "Obsidian Noir",
+          "hex": "#141414"
+        },
+        {
+          "name": "Rose Quartz",
+          "hex": "#DFC5C0"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "32C",
+        "34B",
+        "34C",
+        "36B"
+      ],
+      "popularSize": "34B",
+      "fabric": "French Chantilly Lace",
+      "highlights": [
+        "Seamless Trim",
+        "Breathable Cotton Gusset",
+        "Soft Sculpted Band"
+      ],
+      "description": "Everyday wireless delicacy featuring soft lace trim and second-skin modal cups for effortless all-day poise.",
+      "isBestseller": true
+    },
+    {
+      "id": "onyx-balcony-bra",
+      "brand": "NOIR COUTURE",
+      "title": "Onyx Balcony Bra",
+      "subtitle": "Bespoke Support",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Balconette",
+      "price": 2199,
+      "originalPrice": 2999,
+      "discountPercent": 27,
+      "badge": "COUTURE",
+      "badgeTone": "gold",
+      "rating": 4.9,
+      "reviewCount": 92,
+      "recommendPercent": 95,
+      "image": "@image:prodOnyxBalconyBra",
+      "colors": [
+        {
+          "name": "Obsidian Noir",
+          "hex": "#141414"
+        },
+        {
+          "name": "Raw Taupe",
+          "hex": "#857766"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "34B",
+        "34C",
+        "36B"
+      ],
+      "popularSize": "34B",
+      "fabric": "French Chantilly Lace",
+      "highlights": [
+        "Architectural Straps",
+        "Longline Contour",
+        "Silk Satin Trim"
+      ],
+      "description": "Architectural keyhole balcony silhouette crafted in matte obsidian stretch satin and micro-boned support.",
+      "stockLeft": 3,
+      "isBestseller": true
+    },
+    {
+      "id": "aura-featherlight-bra",
+      "brand": "T-SHIRT & SEAMLESS",
+      "title": "Aura Featherlight Seamless Bra",
+      "subtitle": "Zero-show daily contour",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "T-Shirt",
+      "price": 1499,
+      "originalPrice": 1999,
+      "discountPercent": 25,
+      "badge": "NEW",
+      "badgeTone": "dark",
+      "rating": 4.7,
+      "reviewCount": 42,
+      "image": "@image:braAuraFeatherlight",
+      "colors": [
+        {
+          "name": "Champagne",
+          "hex": "#E3CBB2"
+        },
+        {
+          "name": "Rose Nude",
+          "hex": "#D8B4A6"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#181818"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "32C",
+        "34B",
+        "34C",
+        "36B"
+      ],
+      "popularSize": "34B",
+      "fabric": "Featherlight Micro-Modal",
+      "highlights": [
+        "Bonded Edges",
+        "Featherlight Foam",
+        "Zero Telegraphing"
+      ],
+      "description": "Smooth bonded edges disappear seamlessly under fine cashmere and silk blouses.",
+      "isNew": true
+    },
+    {
+      "id": "bare-essentials-bra",
+      "brand": "T-SHIRT & SEAMLESS",
+      "title": "Bare Essentials Contour Bra",
+      "subtitle": "Cloud-soft wireless comfort",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "T-Shirt",
+      "price": 1299,
+      "badge": "BESTSELLER",
+      "badgeTone": "gold",
+      "rating": 4.9,
+      "reviewCount": 214,
+      "image": "@image:braBareEssentials",
+      "colors": [
+        {
+          "name": "Warm Sand",
+          "hex": "#D5B091"
+        },
+        {
+          "name": "Alabaster",
+          "hex": "#F3EFE9"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#1A1A1A"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "32C",
+        "34B",
+        "34C",
+        "36B",
+        "36C"
+      ],
+      "popularSize": "34B",
+      "fabric": "Featherlight Micro-Modal",
+      "highlights": [
+        "Cloud-Soft Cups",
+        "Adjustable J-Hook",
+        "All-Day Breathability"
+      ],
+      "description": "Our iconic everyday contour silhouette designed for invisible support.",
+      "isBestseller": true
+    },
+    {
+      "id": "onyx-longline-bra",
+      "brand": "LACE COUTURE",
+      "title": "Onyx Longline Balconette",
+      "subtitle": "Chantilly Lace Edition",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Balconette",
+      "price": 2299,
+      "badge": "BESTSELLER",
+      "badgeTone": "dark",
+      "rating": 4.9,
+      "reviewCount": 18,
+      "image": "@image:braOnyxLongline",
+      "colors": [
+        {
+          "name": "Obsidian Noir",
+          "hex": "#141414"
+        },
+        {
+          "name": "Espresso",
+          "hex": "#4B362A"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "34B",
+        "34C",
+        "36B"
+      ],
+      "popularSize": "34B",
+      "fabric": "French Chantilly Lace",
+      "highlights": [
+        "Longline Ribcage Band",
+        "Calais Scallop",
+        "Convertible Straps"
+      ],
+      "description": "Extended lace midriff band with French scalloped edging.",
+      "stockLeft": 3
+    },
+    {
+      "id": "sienne-silk-plunge",
+      "brand": "PUSH-UP",
+      "title": "Sienne Silk Plunge Push-Up",
+      "subtitle": "22-Momme Mulberry Silk",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Plunge",
+      "price": 2399,
+      "badge": "NEW",
+      "badgeTone": "dark",
+      "rating": 4.9,
+      "reviewCount": 15,
+      "image": "@image:braSienneSilk",
+      "colors": [
+        {
+          "name": "Terracotta Silk",
+          "hex": "#9E3E22"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        },
+        {
+          "name": "Champagne",
+          "hex": "#DFC7A9"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "34B",
+        "34C",
+        "36B"
+      ],
+      "popularSize": "34B",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Lustrous Grade 6A Silk",
+        "Deep Plunge Gore",
+        "Graduated Lift"
+      ],
+      "description": "Deep V-plunge cut draped in glowing burnt-sienna mulberry silk.",
+      "isNew": true
+    },
+    {
+      "id": "bordeaux-demi-bra",
+      "brand": "ATELIER PRIVÉ",
+      "title": "Bordeaux Demi-Cup Lace Bra",
+      "subtitle": "Limited Seasonal Edit",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Balconette",
+      "price": 1499,
+      "originalPrice": 2499,
+      "discountPercent": 40,
+      "badge": "40% OFF",
+      "badgeTone": "crimson",
+      "rating": 5,
+      "reviewCount": 12,
+      "image": "@image:offerBordeauxDemi",
+      "colors": [
+        {
+          "name": "Bordeaux",
+          "hex": "#631D28"
+        },
+        {
+          "name": "Rose Quartz",
+          "hex": "#DFC5C0"
+        },
+        {
+          "name": "Champagne",
+          "hex": "#E8D5BE"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "34B",
+        "34C",
+        "36B"
+      ],
+      "popularSize": "34B",
+      "fabric": "French Chantilly Lace",
+      "highlights": [
+        "Semi-Sheer Demi Cup",
+        "Silk Bow Detail",
+        "Gold Hardware"
+      ],
+      "description": "Rich wine-toned Chantilly lace with custom brushed-gold rings and sliders.",
+      "isOffer": true
+    },
+    {
+      "id": "aurelia-bridal-bra",
+      "brand": "SPECIAL OCCASION",
+      "title": "Aurelia Bridal Chantilly Bra",
+      "subtitle": "Heirloom Ivory Lace",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Bridal Couture",
+      "price": 3299,
+      "badge": "BRIDAL EDITION",
+      "badgeTone": "gold",
+      "rating": 5,
+      "reviewCount": 9,
+      "image": "@image:braAureliaBridal",
+      "colors": [
+        {
+          "name": "Alabaster Ivory",
+          "hex": "#F6F4EF"
+        },
+        {
+          "name": "Blush Pearl",
+          "hex": "#EBD7D2"
+        }
+      ],
+      "sizes": [
+        "32B",
+        "34B",
+        "34C",
+        "36B"
+      ],
+      "popularSize": "34B",
+      "fabric": "French Chantilly Lace",
+      "highlights": [
+        "Bridal Heirloom Lace",
+        "Silk-Wrapped Straps",
+        "Gift Boxed"
+      ],
+      "description": "Hand-finished ivory Chantilly lace designed for bridal couture ensembles."
+    },
+    {
+      "id": "elysian-full-coverage",
+      "brand": "FULL COVERAGE",
+      "title": "Elysian High-Support Sculpt Bra",
+      "subtitle": "Full coverage architectural lift",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Full Coverage",
+      "price": 1899,
+      "rating": 4.8,
+      "reviewCount": 19,
+      "image": "@image:braElysianSupport",
+      "colors": [
+        {
+          "name": "Mocha Taupe",
+          "hex": "#7A6458"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#181818"
+        }
+      ],
+      "sizes": [
+        "34C",
+        "34D",
+        "36B",
+        "36C",
+        "38D"
+      ],
+      "popularSize": "34C",
+      "fabric": "Featherlight Micro-Modal",
+      "highlights": [
+        "Wide Cushion Straps",
+        "Side-Smoothing Wings",
+        "Breathable Mesh"
+      ],
+      "description": "Full-cup architectural support that moves effortlessly with your silhouette."
+    },
+    {
+      "id": "zero-feel-bralette",
+      "brand": "WIRELESS LOUNGE",
+      "title": "Zero-Feel Modal Bralette",
+      "subtitle": "Second-skin lounge comfort",
+      "category": "bras",
+      "department": "women",
+      "subcategory": "Bralette",
+      "price": 1299,
+      "rating": 4.6,
+      "reviewCount": 35,
+      "image": "@image:braZeroFeelModal",
+      "colors": [
+        {
+          "name": "Warm Taupe",
+          "hex": "#C7A991"
+        },
+        {
+          "name": "Alabaster",
+          "hex": "#F3EFE9"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "S",
+      "fabric": "Featherlight Micro-Modal",
+      "highlights": [
+        "Wire-Free",
+        "Pull-On Ease",
+        "Organic Lenzing Modal"
+      ],
+      "description": "Featherweight bralette with wide supportive underband for serene comfort."
+    },
+    {
+      "id": "chantilly-scalloped-thong",
+      "brand": "SAINT ROMAN",
+      "title": "Chantilly Lace Scalloped Thong",
+      "subtitle": "Savannah Matching Lace Thong",
+      "category": "panties",
+      "department": "women",
+      "subcategory": "Thongs",
+      "price": 1199,
+      "originalPrice": 1899,
+      "discountPercent": 35,
+      "badge": "LIMITED ATELIER",
+      "badgeTone": "dark",
+      "rating": 4.9,
+      "reviewCount": 74,
+      "image": "@image:pantyChantillyThong",
+      "colors": [
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        },
+        {
+          "name": "Champagne",
+          "hex": "#E8D5BE"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "S",
+      "fabric": "Chantilly Lace",
+      "highlights": [
+        "No-Show Scallop Waist",
+        "100% Cotton Gusset",
+        "Hand-Finished Trim"
+      ],
+      "description": "Delicate scalloped Chantilly lace thong designed to pair with Savannah bras.",
+      "isBestseller": true
+    },
+    {
+      "id": "savannah-matching-thong",
+      "brand": "INTIMATES",
+      "title": "Savannah Matching Lace Thong",
+      "subtitle": "22-Momme Silk & Lace",
+      "category": "panties",
+      "department": "women",
+      "subcategory": "Thongs",
+      "price": 1199,
+      "originalPrice": 1699,
+      "discountPercent": 29,
+      "rating": 4.9,
+      "reviewCount": 56,
+      "image": "@image:prodSavannahLaceThong",
+      "colors": [
+        {
+          "name": "Champagne Nude",
+          "hex": "#E8D5BE"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "S",
+      "fabric": "22-Momme Silk",
+      "highlights": [
+        "Silk Satin Front",
+        "Chantilly Back",
+        "Zero-Chafe Stitching"
+      ],
+      "description": "Silk-satin front panel framed by French Chantilly lace."
+    },
+    {
+      "id": "aura-laser-hipster",
+      "brand": "ELLORA ATELIER",
+      "title": "Aura Laser-Cut Hipster",
+      "subtitle": "Zero-chafe raw hems",
+      "category": "panties",
+      "department": "women",
+      "subcategory": "Hipsters",
+      "price": 799,
+      "originalPrice": 1199,
+      "discountPercent": 33,
+      "badge": "SEAMLESS",
+      "badgeTone": "dark",
+      "rating": 4.8,
+      "reviewCount": 88,
+      "image": "@image:pantyAuraHipster",
+      "colors": [
+        {
+          "name": "Champagne",
+          "hex": "#E3CBB2"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        },
+        {
+          "name": "Alabaster",
+          "hex": "#F6F4EF"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "M",
+      "fabric": "Micro-Modal",
+      "highlights": [
+        "Laser-Cut Edge",
+        "Invisible Under Silk",
+        "Breathable Gusset"
+      ],
+      "description": "Ultra-flat laser-cut hipster engineered for zero visible lines."
+    },
+    {
+      "id": "chantilly-sheer-bikini",
+      "brand": "SAINT ROMAN",
+      "title": "Chantilly Sheer Lace Bikini",
+      "subtitle": "Lace Edit",
+      "category": "panties",
+      "department": "women",
+      "subcategory": "Bikini",
+      "price": 1299,
+      "originalPrice": 1999,
+      "discountPercent": 35,
+      "badge": "LACE EDIT",
+      "badgeTone": "dark",
+      "rating": 4.9,
+      "reviewCount": 64,
+      "image": "@image:pantyChantillyBikini",
+      "colors": [
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        },
+        {
+          "name": "Bordeaux",
+          "hex": "#631D28"
+        },
+        {
+          "name": "Alabaster",
+          "hex": "#F6F4EF"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "S",
+      "fabric": "Chantilly Lace",
+      "highlights": [
+        "Sheer Floral Lace",
+        "Satin Ribbon Bow",
+        "Soft Elastic Waist"
+      ],
+      "description": "Timeless Parisian bikini silhouette crafted in sheer Chantilly lace."
+    },
+    {
+      "id": "mulberry-silk-brief",
+      "brand": "ELLORA ATELIER",
+      "title": "Mulberry Silk High-Waist Brief",
+      "subtitle": "Pure Grade 6A Silk",
+      "category": "panties",
+      "department": "women",
+      "subcategory": "Briefs",
+      "price": 1899,
+      "originalPrice": 2699,
+      "discountPercent": 30,
+      "badge": "PURE SILK",
+      "badgeTone": "gold",
+      "rating": 5,
+      "reviewCount": 41,
+      "image": "@image:pantyMulberryBrief",
+      "colors": [
+        {
+          "name": "Rose Quartz",
+          "hex": "#DFC5C0"
+        },
+        {
+          "name": "Champagne",
+          "hex": "#E8D5BE"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "M",
+      "fabric": "22-Momme Silk",
+      "highlights": [
+        "22-Momme Mulberry Silk",
+        "High-Rise Tailoring",
+        "Hypoallergenic"
+      ],
+      "description": "Fluid liquid-silk high-waist brief with delicate picot trim."
+    },
+    {
+      "id": "featherlight-modal-pack",
+      "brand": "SAINT ROMAN",
+      "title": "Featherlight Modal Everyday (3x)",
+      "subtitle": "Curated Trio Pack",
+      "category": "panties",
+      "department": "women",
+      "subcategory": "Briefs",
+      "price": 1499,
+      "originalPrice": 2199,
+      "discountPercent": 32,
+      "badge": "PACK OF 3",
+      "badgeTone": "dark",
+      "rating": 4.7,
+      "reviewCount": 109,
+      "image": "@image:pantyModalPack",
+      "colors": [
+        {
+          "name": "Neutral Trio",
+          "hex": "#E8D5BE"
+        },
+        {
+          "name": "Rose Trio",
+          "hex": "#DFC5C0"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "M",
+      "fabric": "Micro-Modal",
+      "highlights": [
+        "Set of 3",
+        "OEKO-TEX 100 Certified",
+        "Ultra-Soft Waistband"
+      ],
+      "description": "Three essential daily briefs bundled in ribbon-tied archival packaging."
+    },
+    {
+      "id": "mulberry-silk-slip",
+      "brand": "SAINT ROMAN ATELIER",
+      "title": "Mulberry Silk Slip Dress",
+      "subtitle": "Liquid 22-Momme Bias Cut",
+      "category": "silk-slips",
+      "department": "women",
+      "subcategory": "Silk Slip Dresses",
+      "price": 2399,
+      "originalPrice": 3999,
+      "discountPercent": 40,
+      "badge": "40% OFF • BESTSELLER",
+      "badgeTone": "crimson",
+      "rating": 4.9,
+      "reviewCount": 128,
+      "image": "@image:offerSilkSlipDress",
+      "colors": [
+        {
+          "name": "Emerald Silk",
+          "hex": "#0F4C3A"
+        },
+        {
+          "name": "Champagne",
+          "hex": "#E8D5BE"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "S",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Bias-Cut Drape",
+        "French Lace Hem",
+        "Complimentary Gift Box"
+      ],
+      "description": "Fluid emerald mulberry silk bias-cut slip with hand-appliquéd Chantilly lace hem.",
+      "isOffer": true,
+      "isBestseller": true
+    },
+    {
+      "id": "champagne-mulberry-slip",
+      "brand": "SAINT ROMAN SOIE",
+      "title": "Aura Mulberry Silk Slip",
+      "subtitle": "Liquid 22M Grade 6A pure mulberry silk",
+      "category": "silk-slips",
+      "department": "women",
+      "subcategory": "Silk Slip Dresses",
+      "price": 3499,
+      "originalPrice": 4999,
+      "discountPercent": 30,
+      "badge": "TRENDING",
+      "badgeTone": "gold",
+      "rating": 4.9,
+      "reviewCount": 72,
+      "image": "@image:prodMulberrySlip",
+      "colors": [
+        {
+          "name": "Champagne",
+          "hex": "#E8D5BE"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        },
+        {
+          "name": "Rose Nude",
+          "hex": "#DFC5C0"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "M",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Grade 6A Mulberry Silk",
+        "Lace Bodice",
+        "Adjustable Silk Straps"
+      ],
+      "description": "Signature champagne liquid silk chemise with scalloped French lace neckline.",
+      "isNew": true
+    },
+    {
+      "id": "emerald-slip-gown",
+      "brand": "COUTURE EVENING",
+      "title": "Bias-Cut Emerald Evening Gown",
+      "subtitle": "Floor-skimming liquid silk",
+      "category": "silk-slips",
+      "department": "women",
+      "subcategory": "Silk Slip Dresses",
+      "price": 4299,
+      "originalPrice": 5500,
+      "discountPercent": 22,
+      "badge": "MOST VIEWED",
+      "badgeTone": "dark",
+      "rating": 5,
+      "reviewCount": 44,
+      "image": "@image:prodEmeraldSlipGown",
+      "colors": [
+        {
+          "name": "Emerald",
+          "hex": "#0F4C3A"
+        },
+        {
+          "name": "Alabaster",
+          "hex": "#F6F4EF"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "S",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Evening Couture Cut",
+        "Bias Drape",
+        "Hand-Rolled Hem"
+      ],
+      "description": "Full-length evening slip gown cut on the true bias for fluid movement.",
+      "isNew": true
+    },
+    {
+      "id": "aura-silk-kimono",
+      "brand": "LOUNGEWEAR",
+      "title": "Aura 22M Mulberry Silk Kimono",
+      "subtitle": "Bespoke Lounge Robe",
+      "category": "loungewear",
+      "department": "women",
+      "subcategory": "Kimono & Robes",
+      "price": 5899,
+      "originalPrice": 7500,
+      "discountPercent": 21,
+      "badge": "CURATOR PICK",
+      "badgeTone": "gold",
+      "rating": 4.9,
+      "reviewCount": 51,
+      "image": "@image:prodAuraKimonoRobe",
+      "colors": [
+        {
+          "name": "Champagne",
+          "hex": "#DFC7A9"
+        },
+        {
+          "name": "Emerald",
+          "hex": "#0F4C3A"
+        },
+        {
+          "name": "Pearl",
+          "hex": "#F6F4EF"
+        }
+      ],
+      "sizes": [
+        "S/M",
+        "M/L"
+      ],
+      "popularSize": "S/M",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Wide Kimono Sleeves",
+        "Detachable Silk Belt",
+        "French Seam Finish"
+      ],
+      "description": "Draped kimono robe in luminous champagne silk with wide architectural cuffs."
+    },
+    {
+      "id": "ivory-bridal-robe",
+      "brand": "COUTURE NIGHT",
+      "title": "Bespoke Ivory Silk Kimono",
+      "subtitle": "Bridal & Lounge Capsule",
+      "category": "nightwear",
+      "department": "women",
+      "subcategory": "Nightwear",
+      "price": 3499,
+      "originalPrice": 5499,
+      "discountPercent": 36,
+      "badge": "36% OFF • FLASH DEAL",
+      "badgeTone": "crimson",
+      "rating": 4.9,
+      "reviewCount": 33,
+      "image": "@image:offerIvoryKimono",
+      "colors": [
+        {
+          "name": "Alabaster Ivory",
+          "hex": "#F6F4EF"
+        },
+        {
+          "name": "Rose Quartz",
+          "hex": "#DFC5C0"
+        }
+      ],
+      "sizes": [
+        "S/M",
+        "M/L"
+      ],
+      "popularSize": "S/M",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Final 2 Available",
+        "Complimentary Monogramming",
+        "Gift Box Included"
+      ],
+      "description": "Luminous alabaster silk robe trimmed with hand-stitched silk piping.",
+      "stockLeft": 2,
+      "isOffer": true
+    },
+    {
+      "id": "silk-tailored-pajama",
+      "brand": "HAUTE LOUNGE",
+      "title": "Silk Tailored Pajama Set",
+      "subtitle": "Ivory piped 2-piece sleepwear",
+      "category": "nightwear",
+      "department": "women",
+      "subcategory": "Nightwear",
+      "price": 3249,
+      "originalPrice": 4999,
+      "discountPercent": 35,
+      "badge": "35% OFF • ATELIER PRIVÉ",
+      "badgeTone": "crimson",
+      "rating": 4.9,
+      "reviewCount": 68,
+      "image": "@image:offerSilkPajama",
+      "colors": [
+        {
+          "name": "Ivory Alabaster",
+          "hex": "#F6F4EF"
+        },
+        {
+          "name": "Midnight Navy",
+          "hex": "#1E2A3A"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "M",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Mother-of-Pearl Buttons",
+        "Contrast Piping",
+        "Relaxed Trouser"
+      ],
+      "description": "Crisply tailored two-piece silk pajama set with hand-piped notched lapels.",
+      "isOffer": true
+    },
+    {
+      "id": "modal-lounge-bralette",
+      "brand": "SAINT ROMAN MOVE",
+      "title": "Modal Lounge Bralette",
+      "subtitle": "Sculpted wireless support",
+      "category": "loungewear",
+      "department": "women",
+      "subcategory": "Loungewear",
+      "price": 1899,
+      "rating": 4.8,
+      "reviewCount": 47,
+      "image": "@image:prodModalLoungeBralette",
+      "colors": [
+        {
+          "name": "Cocoa Taupe",
+          "hex": "#8F7B6C"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        }
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "popularSize": "S",
+      "fabric": "Featherlight Micro-Modal",
+      "highlights": [
+        "Zero-Bounce Hold",
+        "Scoop Neckline",
+        "Moisture-Wicking Modal"
+      ],
+      "description": "Sculpted lounge & studio bralette cut from silky organic micro-modal."
+    },
+    {
+      "id": "men-silk-pajama-shirt",
+      "brand": "MAISON HOMME",
+      "title": "Silk Men's Pajama Shirt",
+      "subtitle": "Noir Mulberry Tailored Shirt",
+      "category": "men-shirts",
+      "department": "men",
+      "subcategory": "Shirts",
+      "price": 3499,
+      "originalPrice": 4999,
+      "discountPercent": 30,
+      "badge": "EXCLUSIVE",
+      "badgeTone": "dark",
+      "rating": 4.9,
+      "reviewCount": 62,
+      "image": "@image:prodMenSilkPajamaShirt",
+      "colors": [
+        {
+          "name": "Charcoal Noir",
+          "hex": "#2B2B2D"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "M",
+      "fabric": "22-Momme Mulberry Silk",
+      "highlights": [
+        "Camp Collar",
+        "Mother-of-Pearl Buttons",
+        "Fluid Drape"
+      ],
+      "description": "Refined camp-collar silk pajama shirt crafted from heavyweight charcoal mulberry silk.",
+      "isBestseller": true
+    },
+    {
+      "id": "men-tailored-oxford",
+      "brand": "MAISON HOMME",
+      "title": "Tailored Oxford Shirt",
+      "subtitle": "Bespoke Tailoring",
+      "category": "men-shirts",
+      "department": "men",
+      "subcategory": "Shirts",
+      "price": 1899,
+      "badge": "BESTSELLER",
+      "badgeTone": "gold",
+      "rating": 4.9,
+      "reviewCount": 124,
+      "image": "@image:menProdOxfordShirt",
+      "colors": [
+        {
+          "name": "Crisp White",
+          "hex": "#F9F8F5"
+        },
+        {
+          "name": "Sky Blue",
+          "hex": "#AFC4D6"
+        },
+        {
+          "name": "Midnight",
+          "hex": "#1D2532"
+        }
+      ],
+      "sizes": [
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "popularSize": "40",
+      "fabric": "2-Ply Egyptian Cotton",
+      "highlights": [
+        "Italian Spread Collar",
+        "Single-Needle Stitching",
+        "French Placket"
+      ],
+      "description": "Architectural slim-tailored Oxford shirt for effortless daily poise.",
+      "isBestseller": true
+    },
+    {
+      "id": "men-slim-trousers",
+      "brand": "MAISON HOMME",
+      "title": "Classic Slim Trousers",
+      "subtitle": "Perfect Tailoring",
+      "category": "men-trousers",
+      "department": "men",
+      "subcategory": "Trousers",
+      "price": 1799,
+      "badge": "NEW IN",
+      "badgeTone": "dark",
+      "rating": 4.8,
+      "reviewCount": 86,
+      "image": "@image:menProdSlimTrousers",
+      "colors": [
+        {
+          "name": "Charcoal Slate",
+          "hex": "#2F3238"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        }
+      ],
+      "sizes": [
+        "30",
+        "32",
+        "34",
+        "36"
+      ],
+      "popularSize": "32",
+      "fabric": "Super 120s Wool Blend",
+      "highlights": [
+        "Tailored Taper",
+        "Concealed Coin Pocket",
+        "Breathable Lining"
+      ],
+      "description": "Clean-line charcoal trousers tailored with subtle stretch for modern ease.",
+      "isNew": true
+    },
+    {
+      "id": "men-modal-boxers",
+      "brand": "MEN • INNERWEAR",
+      "title": "Tailored Modal Boxers (3x)",
+      "subtitle": "Second-Skin Comfort",
+      "category": "men-innerwear",
+      "department": "men",
+      "subcategory": "Innerwear",
+      "price": 899,
+      "badge": "ESSENTIAL",
+      "badgeTone": "dark",
+      "rating": 4.9,
+      "reviewCount": 152,
+      "image": "@image:menProdModalBoxers",
+      "colors": [
+        {
+          "name": "Slate Trio",
+          "hex": "#4B5563"
+        },
+        {
+          "name": "Sand Trio",
+          "hex": "#D6C7B2"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "M",
+      "fabric": "Micro-Modal",
+      "highlights": [
+        "Tagless Soft Waistband",
+        "No-Ride Leg",
+        "3-Pack Presentation"
+      ],
+      "description": "Ultra-breathable micro-modal trunks with ergonomic contoured pouch."
+    },
+    {
+      "id": "men-supima-tee",
+      "brand": "AEGEAN ORGANIC",
+      "title": "Supima Cotton Crew Tee",
+      "subtitle": "Relaxed Essential Cut",
+      "category": "men-shirts",
+      "department": "men",
+      "subcategory": "T-Shirts",
+      "price": 1499,
+      "rating": 4.8,
+      "reviewCount": 64,
+      "image": "@image:menProdSupimaTee",
+      "colors": [
+        {
+          "name": "Ivory Cream",
+          "hex": "#F3EFE6"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#141414"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "M",
+      "fabric": "100% Extra-Long Staple Supima",
+      "highlights": [
+        "Silky Mercerized Finish",
+        "Ribbed Crew Neck",
+        "Pre-Shrunk"
+      ],
+      "description": "Elevated heavyweight Supima cotton crew tee with clean architectural drape."
+    },
+    {
+      "id": "men-charcoal-lounge",
+      "brand": "MEN • LOUNGEWEAR",
+      "title": "Charcoal Silk Lounge Set",
+      "subtitle": "Restful Luxury 2-Piece",
+      "category": "men-shirts",
+      "department": "men",
+      "subcategory": "Loungewear",
+      "price": 2890,
+      "rating": 4.9,
+      "reviewCount": 38,
+      "image": "@image:menProdCharcoalLounge",
+      "colors": [
+        {
+          "name": "Charcoal Noir",
+          "hex": "#28282A"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "popularSize": "L",
+      "fabric": "Silk-Cotton Jacquard",
+      "highlights": [
+        "Piped Collar",
+        "Drawstring Trouser",
+        "Relaxed Fit"
+      ],
+      "description": "Charcoal silk-blend loungewear ensemble designed for quiet evening comfort."
+    }
+  ],
+  "coupons": [
+    {
+      "code": "ELLORA500",
+      "discountText": "₹500 off",
+      "discountAmount": 500,
+      "minOrder": 2500,
+      "description": "On orders above ₹2,500 • One voucher per order"
+    },
+    {
+      "code": "ATELIER1000",
+      "discountText": "₹1,000 off",
+      "discountAmount": 1000,
+      "minOrder": 7500,
+      "description": "On orders above ₹7,500 • One voucher per order"
+    },
+    {
+      "code": "ATELIER15",
+      "discountText": "15% Courtesy",
+      "discountAmount": 0,
+      "discountPercent": 15,
+      "minOrder": 3000,
+      "description": "15% Maison Client Courtesy on curated atelier edits"
+    },
+    {
+      "code": "LUXE10",
+      "discountText": "₹500 off",
+      "discountAmount": 500,
+      "minOrder": 5000,
+      "description": "For ₹500 off collections above ₹5,000"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-1",
+      "category": "OFFERS",
+      "tag": "OFFER",
+      "tagTone": "sand",
+      "title": "Today's Exclusive Offer",
+      "body": "Enjoy 20% OFF on selected luxury collections. Available today only.",
+      "time": "10m ago",
+      "section": "TODAY",
+      "unread": true,
+      "targetScreen": "OfferScreen"
+    },
+    {
+      "id": "notif-2",
+      "category": "NEW IN",
+      "tag": "NEW",
+      "tagTone": "dark",
+      "title": "New Collection Arrived",
+      "body": "Discover our latest arrivals, thoughtfully designed for everyday luxury.",
+      "time": "1h ago",
+      "section": "TODAY",
+      "unread": true,
+      "targetScreen": "NewInScreen"
+    },
+    {
+      "id": "notif-3",
+      "category": "PERSONAL",
+      "tag": "PRICE DROP",
+      "tagTone": "blush",
+      "title": "Your Wishlist Price Drop",
+      "body": "A product from your wishlist is now available at a special price.",
+      "time": "2h ago",
+      "section": "TODAY",
+      "unread": true,
+      "targetScreen": "MainTabs"
+    },
+    {
+      "id": "notif-4",
+      "category": "OFFERS",
+      "tag": "LIMITED TIME",
+      "tagTone": "light",
+      "title": "Flash Sale Is Live",
+      "body": "Explore exclusive deals before the offer ends.",
+      "time": "3h ago",
+      "section": "TODAY",
+      "unread": true,
+      "targetScreen": "OfferScreen"
+    },
+    {
+      "id": "notif-5",
+      "category": "ORDERS",
+      "tag": "ORDER UPDATE",
+      "tagTone": "light",
+      "title": "Your Order Has Been Shipped",
+      "body": "Your order is on its way. Track your delivery status.",
+      "time": "Yesterday, 4:30 PM",
+      "section": "YESTERDAY",
+      "unread": false,
+      "targetScreen": "MyOrders"
+    },
+    {
+      "id": "notif-6",
+      "category": "PERSONAL",
+      "tag": "RESTOCK",
+      "tagTone": "light",
+      "title": "Back in Stock",
+      "body": "Your favourite style is available again. Shop before it sells out.",
+      "time": "Yesterday, 2:15 PM",
+      "section": "YESTERDAY",
+      "unread": false,
+      "targetScreen": "CategoryListing"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev-1",
+      "author": "Éléonore Laurent",
+      "initials": "EL",
+      "city": "Paris",
+      "timeAgo": "3 days ago",
+      "size": "34B",
+      "shade": "Champagne Nude",
+      "rating": 5,
+      "headline": "Beyond bespoke Parisian ateliers",
+      "text": "The tactile quality is beyond anything I have encountered outside bespoke Parisian ateliers. The wire is practically undetectable, and the Calais lace lays seamlessly under thin cashmere without telegraphing.",
+      "verified": true,
+      "dimensions": [
+        "Quality: Exquisite Weave",
+        "Comfort: Featherlight",
+        "Fit: True to Size"
+      ]
+    },
+    {
+      "id": "rev-2",
+      "author": "Sanya Verma",
+      "initials": "SV",
+      "city": "Mumbai",
+      "timeAgo": "1 week ago",
+      "size": "32C",
+      "shade": "Champagne Nude",
+      "rating": 5,
+      "headline": "Unmatched support contour",
+      "text": "Absolute perfection. The AI fit recommendation suggested 32C instead of my usual 34B and the support contour is unmatched. The packaging arrived like a treasure box.",
+      "verified": true,
+      "dimensions": [
+        "Fit: True to Size",
+        "Design: Master Cut"
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "#SR-92841-LX",
+      "date": "Nov 28, 2026 • 4:25 PM",
+      "status": "ATELIER DISPATCH PREP",
+      "items": [
+        {
+          "productId": "savannah-plunge-bra",
+          "brand": "SAINT ROMAN ATELIER",
+          "title": "Savannah Mulberry Silk & Lace Set",
+          "size": "34B",
+          "color": "Champagne Nude",
+          "quantity": 1,
+          "price": 2799,
+          "originalPrice": 3999,
+          "image": "@image:pdHeroModel",
+          "badge": "Complimentary Doorstep Fitting"
+        },
+        {
+          "productId": "onyx-balcony-bra",
+          "brand": "NOIR COUTURE",
+          "title": "Noir Silk & Lace Balcony Bra",
+          "size": "34B",
+          "color": "Obsidian Noir",
+          "quantity": 1,
+          "price": 1499,
+          "originalPrice": 2199,
+          "image": "@image:prodOnyxBalconyBra",
+          "badge": "Calais Lace Edition"
+        }
+      ],
+      "subtotal": 4998,
+      "discount": 1200,
+      "promoCode": "ELLORA500",
+      "deliveryFee": 199,
+      "gstIncluded": 411,
+      "total": 3997,
+      "paymentMethodLabel": "UPI • aadhavan@oksbi",
+      "transactionId": "TXN-8821904712",
+      "address": {
+        "id": "addr-1",
+        "tag": "HOME",
+        "name": "Aadhavan Ramanathan",
+        "phone": "+91 98102 44910",
+        "house": "Apartment 402, Tower 3, The Camellias",
+        "street": "Golf Course Road, DLF Phase 5",
+        "landmark": "Near Horizon Centre / Opposite Club",
+        "postalCode": "122002",
+        "city": "Gurugram",
+        "state": "Haryana",
+        "note": "White-glove lobby handoff preferred • Discreet parceling",
+        "isDefault": true,
+        "estimatedDelivery": "Tomorrow, 2:00 PM - 6:00 PM"
+      },
+      "estimatedArrival": "Tomorrow, Nov 29 by 6:00 PM",
+      "courierName": "Bluedart Apex Concierge Express",
+      "awb": "BD-8829-9104-IN",
+      "refundStage": 3
+    },
+    {
+      "id": "#SR-91048-TR",
+      "date": "Nov 25, 2026",
+      "status": "VALET EN ROUTE",
+      "items": [
+        {
+          "productId": "men-silk-pajama-shirt",
+          "brand": "MAISON HOMME",
+          "title": "Noir Mulberry Silk Tailored Pajama Set",
+          "size": "M",
+          "color": "Obsidian Noir",
+          "quantity": 1,
+          "price": 3499,
+          "image": "@image:prodMenSilkPajamaShirt"
+        }
+      ],
+      "subtotal": 3499,
+      "discount": 0,
+      "deliveryFee": 0,
+      "gstIncluded": 533,
+      "total": 3499,
+      "paymentMethodLabel": "Visa Infinite •••• 8820",
+      "transactionId": "TXN-8819201441",
+      "address": {
+        "id": "addr-1",
+        "tag": "HOME",
+        "name": "Aadhavan Ramanathan",
+        "phone": "+91 98102 44910",
+        "house": "Apartment 402, Tower 3, The Camellias",
+        "street": "Golf Course Road, DLF Phase 5",
+        "landmark": "Near Horizon Centre / Opposite Club",
+        "postalCode": "122002",
+        "city": "Gurugram",
+        "state": "Haryana",
+        "note": "White-glove lobby handoff preferred • Discreet parceling",
+        "isDefault": true,
+        "estimatedDelivery": "Tomorrow, 2:00 PM - 6:00 PM"
+      },
+      "estimatedArrival": "Today, Nov 28 by 8:30 PM",
+      "courierName": "Saint Roman White-Glove Valet",
+      "awb": "SR-VALET-4421"
+    },
+    {
+      "id": "#SR-88421-DL",
+      "date": "Nov 14, 2026",
+      "status": "DELIVERED",
+      "items": [
+        {
+          "productId": "savannah-lace-bra",
+          "brand": "SAINT ROMAN ATELIER",
+          "title": "Savannah Delicate Lace Plunge Bra",
+          "size": "34B",
+          "color": "Dusty Nude",
+          "quantity": 1,
+          "price": 1799,
+          "image": "@image:prodSavannahLaceBra"
+        }
+      ],
+      "subtotal": 1799,
+      "discount": 0,
+      "deliveryFee": 0,
+      "gstIncluded": 274,
+      "total": 1799,
+      "paymentMethodLabel": "Paid via Card",
+      "transactionId": "TXN-8741290123",
+      "address": {
+        "id": "addr-1",
+        "tag": "HOME",
+        "name": "Aadhavan Ramanathan",
+        "phone": "+91 98102 44910",
+        "house": "Apartment 402, Tower 3, The Camellias",
+        "street": "Golf Course Road, DLF Phase 5",
+        "landmark": "Near Horizon Centre / Opposite Club",
+        "postalCode": "122002",
+        "city": "Gurugram",
+        "state": "Haryana",
+        "note": "White-glove lobby handoff preferred • Discreet parceling",
+        "isDefault": true,
+        "estimatedDelivery": "Tomorrow, 2:00 PM - 6:00 PM"
+      },
+      "estimatedArrival": "Delivered on Nov 16, 2026",
+      "deliveredDate": "Nov 16, 2026",
+      "courierName": "Bluedart Apex Concierge Express",
+      "awb": "BD-8700-1129-IN"
+    },
+    {
+      "id": "#SR-85219-DL",
+      "date": "Oct 29, 2026",
+      "status": "DELIVERED",
+      "items": [
+        {
+          "productId": "onyx-balcony-bra",
+          "brand": "NOIR COUTURE",
+          "title": "Onyx Black Balcony Lace Bra",
+          "size": "34B",
+          "color": "Onyx Noir",
+          "quantity": 1,
+          "price": 1499,
+          "image": "@image:braOnyxLongline"
+        }
+      ],
+      "subtotal": 1499,
+      "discount": 0,
+      "deliveryFee": 0,
+      "gstIncluded": 228,
+      "total": 1499,
+      "paymentMethodLabel": "Express Delivery",
+      "transactionId": "TXN-8521900192",
+      "address": {
+        "id": "addr-1",
+        "tag": "HOME",
+        "name": "Aadhavan Ramanathan",
+        "phone": "+91 98102 44910",
+        "house": "Apartment 402, Tower 3, The Camellias",
+        "street": "Golf Course Road, DLF Phase 5",
+        "landmark": "Near Horizon Centre / Opposite Club",
+        "postalCode": "122002",
+        "city": "Gurugram",
+        "state": "Haryana",
+        "note": "White-glove lobby handoff preferred • Discreet parceling",
+        "isDefault": true,
+        "estimatedDelivery": "Tomorrow, 2:00 PM - 6:00 PM"
+      },
+      "estimatedArrival": "Delivered on Nov 02, 2026",
+      "deliveredDate": "Nov 02, 2026",
+      "courierName": "Bluedart Apex Concierge Express",
+      "awb": "BD-8501-0932-IN"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+# Saint Roman Admin Panel
+
+Admin panel and content API for the Saint Roman app. Staff manage products, photos, videos, stock,
+categories, home/explore page content, coupons, offers, notifications, reviews, orders and returns here.
+The app reads everything from this project's own `/v1` API (it never talks to Supabase directly), so
+moving to AWS later means swapping providers, not rewriting the app.
+
+**Stack:** Next.js 16 (App Router) + Tailwind v4, Hono `/v1` API, Postgres (Supabase now), Supabase
+Storage + Supabase Auth behind provider interfaces (`src/providers`), Expo push.
+
+## 1. What you need from Supabase
+
+Create a project at supabase.com (region: Mumbai `ap-south-1` is closest), then copy these into `.env.local`:
+
+| Variable | Where to find it |
+|---|---|
+| `DATABASE_URL` | Project Settings → Database → Connection string → **Transaction pooler** (port 6543). Put your DB password in it. |
+| `SUPABASE_URL` | Project Settings → API → Project URL |
+| `SUPABASE_ANON_KEY` | Project Settings → API → `anon` public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → `service_role` key (secret, server only, never put it in the app) |
+
+Also set `CRON_SECRET` (any long random string) and `ADMIN_BASE_URL` (e.g. `http://localhost:3000`, later your real admin URL).
+In Supabase → Authentication → URL Configuration, add `<ADMIN_BASE_URL>/auth/callback` to Redirect URLs (for password reset).
+Optional: `EXPO_ACCESS_TOKEN` for push, `IMAGE_TRANSFORM_BASE_URL` for resized images (Supabase Pro).
+See `.env.example` for the full list.
+
+## 2. Run it
+
+Needs Node 20+.
+
+```bash
+npm install
+cp .env.example .env.local        # then fill in the values above
+npm run db:migrate                # creates all tables
+npm run db:seed -- --assets "C:\Users\hamsh\Downloads\saint-roman-build-main\saint-roman-build-main\src\assets\images"
+npm run admin:create -- you@example.com "StrongPassword123" owner "Your Name"
+npm run dev                       # open http://localhost:3000
+```
+
+The seed loads the 30 products from the current app catalog (published, so the app looks the same),
+3 sample products from the requirements sheet (as drafts), categories, page sections, coupons and demo
+orders. `--assets` only **reads** the app's image folder and uploads copies to storage; nothing in the
+app folder is changed. Leave `--assets` out to seed without photos.
+
+Roles for `admin:create`: `owner`, `admin`, `catalog_editor`, `content_editor` (cannot change prices),
+`support`, `viewer`. After the first owner exists, add more staff in **Settings → Users**.
+
+### Try it without Supabase
+
+With a local Postgres you can run everything offline:
+
+```
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/sr_admin
+AUTH_PROVIDER=dev
+DEV_AUTH_PASSWORD=devpass12345
+STORAGE_PROVIDER=local
+```
+
+Sign in with any email created by `admin:create` plus `DEV_AUTH_PASSWORD`. Files go to `.local-media/`.
+Both dev providers refuse to run in production.
+
+## 3. Deploy
+
+Vercel works out of the box (`npm run build`). Add the same env vars there. `vercel.json` runs
+`/v1/jobs/tick` every 5 minutes for scheduled publishing, scheduled notifications and date-based content
+(Vercel Hobby only allows daily crons; on Hobby use any external cron that calls
+`GET /v1/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`).
+
+The `/v1` API can also run on its own: `npm run api:standalone` (port `PORT`, default 4000).
+
+## 4. How publishing works
+
+- A product shows in the app only when status is **Published** (or Scheduled and the time has passed).
+- Publishing is blocked until the checklist in the editor is green: name, style code, category and garment type,
+  description, main photo, MRP and price, sizes, colours, SKU + stock per size/colour, fabric, care, return rule
+  and the category's required attributes.
+- No video, missing detail photos or small images are **warnings**, not blockers.
+- MRP is required; discount % is calculated from MRP and price.
+- Return window: pick 7-day or 14-day (or sealed/no return) per category, overridable per product.
+- Every save bumps a catalog version. The app can listen on `GET /v1/live` (server-sent events) or poll
+  `GET /v1/version`, so changes appear within seconds without an app release.
+- Every change is recorded in **Settings → Audit log**.
+
+### Editing a product
+
+- **Products list:** every row has **Edit**, **Duplicate** and **Delete** buttons. Bulk actions include Archive (hide, keep data) and Delete permanently.
+- **Product page:** Archive, Restore as draft, Duplicate and Delete at the top.
+- **Product page text tab:** fills the app's *Atelier Specifications* sections: description + bullet points, fabric/traceability/craft,
+  care rituals, delivery & doorstep fitting (blank = store default), extra sections, Fit Intelligence note, % recommend and starting rating.
+  The four section headings and the default delivery/fit texts are in **Settings**.
+- **Photos by colour tab:** each colour has its own photo set. In the app, tapping a colour switches the gallery to that colour's photos
+  (try it in the preview on the right).
+- **Reviews:** add, edit, approve, reject or delete reviews. The shown rating = starting rating + approved reviews.
+
+## 5. API for the app (`/v1`)
+
+`GET /health`, `/version`, `/catalog?updated_since=`, `/products/:slug` (with `reviews`), `/products/:slug/reviews`, `/pages/:page`
+(`home`, `explore`, `new_in`, `offers`, `women`, `men`, `kids`), `/coupons`, `/settings`, `/notifications`,
+`/live` (SSE); `POST /push-tokens`. Product JSON matches the app's current `Product` type, plus extra fields
+(`colors[].images` per-colour photo sets, `specifications` for the accordion sections, `fitNote`, `mediaByColor`, `videos`,
+`variants`, `soldOut`, `stockLeft`). Connecting the app is a separate step, see
+`docs/app-integration.md`.
+
+## 6. Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` | Type check |
+| `npm test` | Unit tests (set `TEST_DATABASE_URL` to an empty test DB to also run integration tests) |
+| `npm run db:migrate` | Apply `db/migrations/*.sql` |
+| `npm run db:seed [-- --reset] [-- --assets <dir>]` | Seed data (refuses on production) |
+| `npm run seed:catalog -- <path to app src/data/catalog.ts>` | Re-extract `db/seed/catalog-products.json` from the app's catalog file (read only) |
+| `npm run admin:create -- <email> <password> <role> [name]` | Create an admin user |
+| `npm run api:standalone` | Run only the `/v1` API with Node |
+
+## 7. Layout
+
+```
+db/migrations      SQL schema (plain Postgres, RLS on, no Supabase-only features)
+db/seed            seed data from the app + requirements sheet
+scripts/           migrate, seed, create-admin, extract-catalog
+src/app/(admin)    admin pages
+src/app/v1         mounts the Hono API
+src/server         db, auth, repositories, jobs, API
+src/providers      storage / auth / push (supabase, expo, local, dev)
+src/shared         permissions, validation, SKU generators, product → app mapping
+tests/             vitest
+docs/              AWS migration, app integration
+```
+
+## 8. Defaults chosen (change any time)
+
+- **Kids**: category exists and is active, but has no products yet, so its tab shows nothing until products are added.
+- **Orders, customers, returns**: the app has no real checkout yet, so these screens work on demo data. Status changes,
+  notes and refunds are recorded but no payment gateway is connected.
+- **Admin users**: created with `admin:create` or in Settings → Users; sign in is email + password with password reset.
+- Seeded products have one photo each (from the app) and no per-colour photos, care info or attributes; the
+  dashboard lists what is missing. They stay live while you fill these in.
+- Image resizing needs Supabase Pro (`IMAGE_TRANSFORM_BASE_URL`); without it the original WebP is served.
