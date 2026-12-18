@@ -16,6 +16,8 @@ import { runScheduledJobs } from '../jobs';
 import { registerCustomerRoutes } from './customer';
 import { registerShareRoutes } from './share';
 import { PAGES } from '@/shared/constants';
+import { configProblems } from '@/providers/config-check';
+import { sql } from '../db';
 
 export const api = new Hono().basePath('/v1');
 
@@ -33,6 +35,22 @@ api.onError((err, c) => {
 });
 
 api.get('/health', (c) => c.json({ ok: true }));
+/** Deployment check: which settings are missing (names only) and whether the database answers. No secrets. */
+api.get('/health/setup', async (c) => {
+  const problems = configProblems();
+  let database = 'not checked';
+  if (process.env.DATABASE_URL) {
+    try {
+      await Promise.race([sql`select 1 from admin_users limit 1`, new Promise((_, rej) => setTimeout(() => rej(new Error('timed out after 8 s')), 8000))]);
+      database = 'ok';
+    } catch (e) {
+      const err = e as { code?: string; message?: string };
+      database = `error${err.code ? ` ${err.code}` : ''}: ${String(err.message ?? '').replace(/postgres(ql)?:\/\/\S+/g, '[url]').slice(0, 160)}`;
+    }
+  }
+  c.header('cache-control', 'no-store');
+  return c.json({ ok: problems.length === 0 && database === 'ok', problems, database });
+});
 
 // Customer accounts and orders (sign-in, profile, place / cancel / return orders)
 registerCustomerRoutes(api);

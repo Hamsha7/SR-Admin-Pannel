@@ -1,6 +1,7 @@
 // Next.js 16 "proxy" (formerly middleware): refreshes the auth session cookie and guards admin pages.
 import { NextResponse, type NextRequest } from 'next/server';
 import { refreshSession } from './providers/session';
+import { configErrorPage, configProblems } from './providers/config-check';
 
 const PUBLIC = ['/local-media', '/login', '/forgot-password', '/reset-password', '/auth/callback'];
 const SESSION_HOURS = Number(process.env.SESSION_HOURS ?? 12);
@@ -9,7 +10,21 @@ export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname.startsWith('/v1/') || pathname === '/v1') return NextResponse.next();
 
-  const session = await refreshSession(req);
+  const problems = configProblems();
+  if (problems.length) {
+    return new NextResponse(configErrorPage(problems), { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
+
+  let session: Awaited<ReturnType<typeof refreshSession>>;
+  try {
+    session = await refreshSession(req);
+  } catch (e) {
+    console.error('[proxy] session refresh failed', e);
+    return new NextResponse(configErrorPage([`Could not reach Supabase Auth: ${(e as Error).message}. Check SUPABASE_URL and SUPABASE_ANON_KEY.`]), {
+      status: 503,
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+  }
   const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(p + '/'));
 
   // 12-hour session timeout, measured from sign-in.
