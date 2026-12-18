@@ -10,14 +10,16 @@ import { z } from 'zod';
 import { catalogVersion, liveProductIds } from '../repo/catalog-read';
 import {
   activeCoupons, appProductsByIds, pageSections, publicNotifications, publicSettings, publicTaxonomy, registerPushToken,
-  publicReviews,
+  publicReviews, submitReview,
 } from '../repo/public-content';
 import { runScheduledJobs } from '../jobs';
+import { registerCustomerRoutes } from './customer';
+import { registerShareRoutes } from './share';
 import { PAGES } from '@/shared/constants';
 
 export const api = new Hono().basePath('/v1');
 
-api.use('*', cors({ origin: '*', allowMethods: ['GET', 'POST', 'OPTIONS'] }));
+api.use('*', cors({ origin: '*', allowMethods: ['GET', 'POST', 'OPTIONS'], allowHeaders: ['content-type', 'authorization'] }));
 api.use('*', async (c, next) => {
   await next();
   if (c.req.method === 'GET' && !c.res.headers.get('cache-control')) {
@@ -31,6 +33,11 @@ api.onError((err, c) => {
 });
 
 api.get('/health', (c) => c.json({ ok: true }));
+
+// Customer accounts and orders (sign-in, profile, place / cancel / return orders)
+registerCustomerRoutes(api);
+// Public page behind the app's Share button
+registerShareRoutes(api);
 
 /** Cheap check the app does on foreground / every 30 s as a polling fallback. */
 api.get('/version', async (c) => c.json({ catalogVersion: await catalogVersion() }));
@@ -83,6 +90,27 @@ api.get('/products/:slug/reviews', async (c) => {
   const offset = Math.max(0, Number(c.req.query('offset') ?? 0) || 0);
   const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
   return c.json({ reviews: await publicReviews(ids[0], limit, offset) });
+});
+
+const reviewBody = z.object({
+  author: z.string().trim().min(1).max(80),
+  city: z.string().trim().max(80).optional(),
+  size: z.string().trim().max(20).optional(),
+  shade: z.string().trim().max(60).optional(),
+  rating: z.number().int().min(1).max(5),
+  headline: z.string().trim().max(140).optional(),
+  text: z.string().trim().min(20).max(4000),
+  recommends: z.boolean().optional(),
+  dimensions: z.array(z.string().trim().max(40)).max(10).optional(),
+});
+/** Review from the app. Saved as 'pending' and unverified; the app shows it only after an admin approves it. */
+api.post('/products/:slug/reviews', async (c) => {
+  const ids = await liveProductIds({ slug: c.req.param('slug') });
+  if (!ids.length) return c.json({ error: 'not_found' }, 404);
+  const parsed = reviewBody.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: 'invalid', issues: parsed.error.issues }, 400);
+  const id = await submitReview(ids[0], parsed.data);
+  return c.json({ ok: true, id, status: 'pending' }, 201);
 });
 
 api.get('/pages/:page', async (c) => {

@@ -27,6 +27,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         actions={
           <>
             <LinkButton href={`/products/export${qs(base, { page: undefined })}`} prefetch={false}>Export CSV</LinkButton>
+            {can(admin.role, 'catalog.price') && <LinkButton href="/products/import">Import from Excel</LinkButton>}
             {can(admin.role, 'catalog.price') && <LinkButton variant="primary" href="/products/new">Add product</LinkButton>}
           </>
         }

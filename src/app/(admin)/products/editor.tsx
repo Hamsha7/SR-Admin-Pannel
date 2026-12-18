@@ -6,7 +6,7 @@ import { Badge, Button, Card, Field, Input, Select, StatusBadge, Textarea, cx } 
 import { ChipsInput, Toggle, useUnsavedWarning } from '@/components/client';
 import { DropZone, MediaPicker, MediaThumb, type EditorMedia } from '@/components/media';
 import { publishChecklist, HEX_RE, type ProductInput } from '@/shared/schemas';
-import { BADGE_TONES, MEDIA_ROLES, VIDEO_PLACEMENT_LABELS } from '@/shared/constants';
+import { BADGE_TONES, MAX_IMAGES_PER_GROUP, MEDIA_ROLES, VIDEO_PLACEMENT_LABELS } from '@/shared/constants';
 import { calcDiscountPercent, generateSku, slugify } from '@/shared/generators';
 import { inr, toLocalInput, fromLocalInput, dateTime } from '@/lib/format';
 import { saveProductAction, suggestStyleCodeAction } from './actions';
@@ -53,6 +53,7 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ error?: string; blockers?: string[]; ok?: string } | null>(null);
   const [pending, start] = useTransition();
+  const [savingAs, setSavingAs] = useState<string | null>(null);
   const [slugTouched, setSlugTouched] = useState(!!initial);
   useUnsavedWarning(dirty);
 
@@ -116,11 +117,29 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
   // ---------- media ----------
   const addMedia = (m: EditorMedia, item: Omit<Media, 'mediaId' | 'sortOrder' | 'kind' | 'autoplayMuted' | 'loop'> & Partial<Media>) => {
     setMedia((x) => ({ ...x, [m.mediaId]: m }));
-    setP((x) => ({ ...x, media: [...x.media, { mediaId: m.mediaId, kind: m.kind, autoplayMuted: true, loop: true, sortOrder: x.media.length, ...item }] }));
+    setP((x) => {
+      const next = { mediaId: m.mediaId, kind: m.kind, autoplayMuted: true, loop: true, sortOrder: x.media.length, ...item };
+      if (m.kind === 'image' && next.role !== 'main') {
+        const sameGroup = x.media.filter((mm) => mm.kind === 'image' && mm.role !== 'main' && (mm.colorName ?? null) === (next.colorName ?? null));
+        if (sameGroup.length >= MAX_IMAGES_PER_GROUP) return x; // group is full
+        if (next.role === 'front' && sameGroup.some((mm) => mm.role === 'front')) next.role = 'angle';
+      }
+      return { ...x, media: [...x.media, next] };
+    });
     setDirty(true);
   };
   const removeMedia = (idx: number) => {
-    setP((x) => ({ ...x, media: x.media.filter((_, i) => i !== idx) }));
+    setP((x) => ({ ...x, media: x.media.filter((_, i) => i !== idx).map((m, i) => ({ ...m, sortOrder: i })) }));
+    setDirty(true);
+  };
+  /** Drag-and-drop reorder inside one photo group: take the item at `from`, put it where `to` is. */
+  const reorderMedia = (from: number, to: number) => {
+    setP((x) => {
+      const arr = [...x.media];
+      const [moved] = arr.splice(from, 1);
+      arr.splice(to, 0, moved);
+      return { ...x, media: arr.map((m, i) => ({ ...m, sortOrder: i })) };
+    });
     setDirty(true);
   };
   const patchMedia = (idx: number, patch: Partial<Media>) => {
@@ -141,12 +160,22 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
   const defaultColor = p.colors.find((c) => c.isDefault) ?? p.colors[0];
 
   // ---------- save ----------
-  const save = (intent: 'draft' | 'publish' | 'schedule') =>
+  const save = (intent: 'draft' | 'publish' | 'schedule') => {
+    // set outside the transition so the button label changes right away
+    setSavingAs(intent);
     start(async () => {
       setResult(null);
       setErrors({});
       const payload = { ...p, highlights: p.highlights.filter((h) => h.trim()), extraSections: p.extraSections.filter((x) => x.title.trim() || x.body.trim()), subtitle: p.subtitle || undefined, badgeText: p.badgeText || undefined };
-      const res = await saveProductAction(payload, intent);
+      let res: Awaited<ReturnType<typeof saveProductAction>>;
+      try {
+        res = await saveProductAction(payload, intent);
+      } catch (e) {
+        const msg = (e as Error).message ?? '';
+        res = { ok: false, error: /failed to fetch|network/i.test(msg) ? 'Could not reach the server. Check your connection and try again.' : msg || 'Saving failed. Please try again.' };
+      } finally {
+        setSavingAs(null);
+      }
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         setResult({ error: res.error, blockers: res.blockers });
@@ -161,6 +190,7 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
         router.refresh();
       }
     });
+  };
 
   const err = (k: string) => errors[k];
   const discount = p.discountOverride ?? calcDiscountPercent(Number(p.price) || 0, Number(p.mrp) || 0);
@@ -173,12 +203,12 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
           <StatusBadge status={p.status} live={meta?.isLive} />
           <span className="text-xs text-ink-3">{done}/{totalRequired} required · {dirty ? <b className="text-warn">unsaved changes</b> : meta ? `saved ${dateTime(meta.updatedAt)}` : 'new product'}</span>
           <div className="ml-auto flex flex-wrap gap-2">
-            <Button onClick={() => save('draft')} disabled={pending}>{p.status === 'published' ? 'Save changes' : 'Save draft'}</Button>
+            <Button onClick={() => save('draft')} disabled={pending}>{savingAs === 'draft' ? 'Saving…' : p.status === 'published' ? 'Save changes' : 'Save draft'}</Button>
             {p.publishAt && new Date(p.publishAt) > new Date() && (
-              <Button variant="gold" onClick={() => save('schedule')} disabled={pending || blockers.length > 0}>Schedule</Button>
+              <Button variant="gold" onClick={() => save('schedule')} disabled={pending || blockers.length > 0}>{savingAs === 'schedule' ? 'Scheduling…' : 'Schedule'}</Button>
             )}
             {p.status !== 'published' && (
-              <Button variant="primary" onClick={() => save('publish')} disabled={pending || blockers.length > 0} title={blockers.length ? 'Complete the required items first' : ''}>Publish now</Button>
+              <Button variant="primary" onClick={() => save('publish')} disabled={pending || blockers.length > 0} title={blockers.length ? 'Complete the required items first' : ''}>{savingAs === 'publish' ? 'Publishing…' : 'Publish now'}</Button>
             )}
           </div>
         </div>
@@ -378,8 +408,8 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
                       </tr>
                     </thead>
                     <tbody>
-                      {p.colors.filter((c) => c.name).map((c) => (
-                        <tr key={c.name} className="border-t border-line">
+                      {p.colors.filter((c) => c.name).map((c, i) => (
+                        <tr key={`${c.name}-${i}`} className="border-t border-line">
                           <td className="p-2 align-top">
                             <div className="flex items-center gap-2 font-medium"><span className="h-3 w-3 rounded-full border" style={{ background: c.hex }} />{c.name}</div>
                             <BulkFill label="fill row" onFill={(n) => p.sizes.forEach((s) => updateVariant(c.name, s, { stockQty: n }))} />
@@ -418,7 +448,7 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
             <div className="rounded-lg border border-gold/40 bg-gold-soft/30 p-3 text-sm text-ink-2">
               <b>Each colour has its own photo set.</b> When a shopper taps a colour in the app, the gallery switches to that colour’s photos.
               Upload a front photo plus any back, angle and detail shots for every colour. Try it in the preview on the right by tapping the colour dots.
-              <div className="mt-1 text-xs text-ink-3">JPG, PNG or WebP · up to 10 MB · at least 1200 px on the short side · 4:5 portrait recommended · converted to WebP on upload. Add colours first in “Colours, sizes & stock”.</div>
+              <div className="mt-1 text-xs text-ink-3">Any phone or camera photo (JPG, PNG, WebP, up to 40 MB). Photos are automatically turned upright, fitted to 4:5 portrait without cropping, resized and compressed. Up to {MAX_IMAGES_PER_GROUP} photos per colour; drag them into the order the app should swipe. Best results: 1200 px or more on the short side. Add colours first in “Colours, sizes & stock”.</div>
             </div>
             <ImageGroup
               title={`Main photo, used on product cards and listings${defaultColor?.name ? ` (default colour: ${defaultColor.name})` : ''}`}
@@ -434,12 +464,12 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
               }}
               onRemove={removeMedia}
             />
-            {p.colors.filter((c) => c.name).map((c) => {
+            {p.colors.filter((c) => c.name).map((c, i) => {
               const group = (m: Media) => m.kind === 'image' && m.colorName === c.name && m.role !== 'main';
               const hasFront = p.media.some((m) => m.kind === 'image' && m.colorName === c.name && (m.role === 'front' || m.role === 'main'));
               return (
                 <ImageGroup
-                  key={c.name}
+                  key={`${c.name}-${i}`}
                   title={<span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full border" style={{ background: c.hex }} /> Photos for {c.name}{c.isDefault && <span className="text-xs font-normal text-ink-3">(default colour, shown first)</span>}</span>}
                   required
                   missing={!hasFront}
@@ -451,6 +481,7 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
                   onRemove={removeMedia}
                   onRole={(i, role) => patchMedia(i, { role })}
                   onMove={(i, d) => moveMedia(i, d, group)}
+                  onReorder={reorderMedia}
                 />
               );
             })}
@@ -463,6 +494,7 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
               onRemove={removeMedia}
               onRole={(i, role) => patchMedia(i, { role })}
               onMove={(i, d) => moveMedia(i, d, (m) => m.kind === 'image' && !m.colorName && m.role !== 'main')}
+              onReorder={reorderMedia}
             />
           </div>
         )}
@@ -479,7 +511,7 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
               />
               {!p.media.some((m) => m.kind === 'video' && !m.colorName) && (
                 <DropZone accept="video/mp4,video/quicktime" multiple={false} folder={`products/${p.slug || 'new'}/video`} onUploaded={(m) => addMedia(m, { colorName: null, role: 'showcase' })}>
-                  <span>Drop an MP4 / MOV (≤ 100 MB, ≤ 60 s recommended) or click to upload</span>
+                  <span>Drop an MP4 / MOV (≤ 50 MB, ≤ 60 s recommended) or click to upload</span>
                 </DropZone>
               )}
               <div className="mt-4">
@@ -496,8 +528,8 @@ export function ProductEditor({ ctx, initial, initialMedia, meta, canPrice }: {
             </Card>
             <Card title="Colour fit / drape clips (optional)">
               <div className="flex flex-col gap-4">
-                {p.colors.filter((c) => c.name).map((c) => (
-                  <div key={c.name}>
+                {p.colors.filter((c) => c.name).map((c, i) => (
+                  <div key={`${c.name}-${i}`}>
                     <p className="mb-2 flex items-center gap-2 text-sm font-medium"><span className="h-3 w-3 rounded-full border" style={{ background: c.hex }} />{c.name}</p>
                     <VideoList items={p.media.map((m, i) => ({ m, i })).filter(({ m }) => m.kind === 'video' && m.colorName === c.name)} media={media} onRemove={removeMedia} onPatch={patchMedia} />
                     <DropZone compact accept="video/mp4,video/quicktime" folder={`products/${p.slug || 'new'}/${slugify(c.name)}/video`} onUploaded={(m) => addMedia(m, { colorName: c.name, role: 'fit' })}>
@@ -659,18 +691,42 @@ function RelatedPicker({ all, selfId, value, onChange }: { all: { id: string; ti
   );
 }
 
-function ImageGroup({ title, items, media, folder, onAdd, onRemove, onRole, onMove, single, required, missing, missingText }: {
+function ImageGroup({ title, items, media, folder, onAdd, onRemove, onRole, onMove, onReorder, single, required, missing, missingText }: {
   title: React.ReactNode; items: { m: Media; i: number }[]; media: Record<string, EditorMedia>; folder: string;
   onAdd: (m: EditorMedia) => void; onRemove: (i: number) => void; onRole?: (i: number, role: Media['role']) => void; onMove?: (i: number, d: -1 | 1) => void;
+  /** Drag-and-drop: move the photo at global index `from` to the position of the photo at global index `to`. */
+  onReorder?: (from: number, to: number) => void;
   single?: boolean; required?: boolean; missing?: boolean; missingText?: string;
 }) {
   const [picker, setPicker] = useState(false);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+  const free = single ? 1 : Math.max(0, MAX_IMAGES_PER_GROUP - items.length);
+  const counter = !single && <span className={cx('text-xs font-normal', free === 0 ? 'text-warn' : 'text-ink-3')}>{items.length}/{MAX_IMAGES_PER_GROUP} photos</span>;
   return (
-    <Card title={<span className="flex items-center gap-2">{title}{required && missing && <Badge tone="danger">{missingText ?? 'Required'}</Badge>}</span>} actions={<Button size="sm" variant="ghost" onClick={() => setPicker(true)}>Pick from library / URL</Button>}>
+    <Card
+      title={<span className="flex flex-wrap items-center gap-2">{title}{counter}{required && missing && <Badge tone="danger">{missingText ?? 'Required'}</Badge>}</span>}
+      actions={<Button size="sm" variant="ghost" disabled={free === 0} onClick={() => setPicker(true)}>Pick from library / URL</Button>}
+    >
+      {!single && items.length > 1 && <p className="mb-2 text-[11px] text-ink-3">Drag photos to change the order. The app shows them in this order when the shopper swipes.</p>}
       <div className="flex flex-wrap gap-3">
-        {items.map(({ m, i }) => (
-          <div key={i} className="w-28">
-            <MediaThumb m={media[m.mediaId]} className="aspect-[4/5] w-28" onRemove={() => onRemove(i)} />
+        {items.map(({ m, i }, pos) => (
+          <div
+            key={`${m.mediaId}-${i}`}
+            className={cx('w-28 rounded-lg transition', dragOver === i && dragFrom !== i && 'ring-2 ring-gold ring-offset-2', dragFrom === i && 'opacity-40')}
+            draggable={!!onReorder}
+            onDragStart={(e) => { setDragFrom(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); }}
+            onDragOver={(e) => { if (dragFrom !== null) { e.preventDefault(); setDragOver(i); } }}
+            onDragLeave={() => setDragOver((x) => (x === i ? null : x))}
+            onDrop={(e) => { if (dragFrom === null) return; e.preventDefault(); if (dragFrom !== i) onReorder?.(dragFrom, i); setDragFrom(null); setDragOver(null); }}
+            onDragEnd={() => { setDragFrom(null); setDragOver(null); }}
+          >
+            <MediaThumb
+              m={media[m.mediaId]}
+              className={cx('aspect-[4/5] w-28', onReorder && 'cursor-grab')}
+              onRemove={() => onRemove(i)}
+              badge={!single && <span className="absolute bottom-1 left-1 rounded bg-obsidian/75 px-1 text-[9px] font-bold text-white">{pos + 1}</span>}
+            />
             {onRole && (
               <select aria-label="Photo role" value={m.role} onChange={(e) => onRole(i, e.target.value as Media['role'])} className="mt-1 w-full rounded border border-line bg-white px-1 py-0.5 text-[11px]">
                 {MEDIA_ROLES.filter((r) => r !== 'main' && r !== 'showcase').map((r) => <option key={r} value={r}>{r}</option>)}
@@ -684,20 +740,22 @@ function ImageGroup({ title, items, media, folder, onAdd, onRemove, onRole, onMo
             )}
           </div>
         ))}
-        {(!single || items.length === 0) && (
+        {!single && free > 0 && (
           <div className="w-40">
-            <DropZone accept="image/jpeg,image/png,image/webp" multiple={!single} folder={folder} onUploaded={onAdd} compact>
-              <span>{single ? 'Upload main photo' : 'Drop photos or click'}</span>
+            <DropZone accept="image/*" multiple folder={folder} onUploaded={onAdd} compact maxFiles={free}>
+              <span>Drop up to {free} photo{free === 1 ? '' : 's'} or click<br /><span className="text-[10px]">auto-fitted to 4:5 &amp; compressed</span></span>
             </DropZone>
           </div>
         )}
-        {single && items.length > 0 && (
+        {single && (
           <div className="w-40">
-            <DropZone accept="image/jpeg,image/png,image/webp" multiple={false} folder={folder} onUploaded={onAdd} compact><span>Replace main photo</span></DropZone>
+            <DropZone accept="image/*" multiple={false} folder={folder} onUploaded={onAdd} compact>
+              <span>{items.length ? 'Replace main photo' : 'Upload main photo'}</span>
+            </DropZone>
           </div>
         )}
       </div>
-      <MediaPicker open={picker} onClose={() => setPicker(false)} kind="image" onPick={onAdd} />
+      <MediaPicker open={picker} onClose={() => setPicker(false)} kind="image" onPick={(m) => { if (free > 0) onAdd(m); }} />
     </Card>
   );
 }
@@ -774,7 +832,7 @@ function PhonePreview({ p, media, rules, rating, reviews, pdp }: { p: ProductInp
                   <p className="text-[8px] font-semibold tracking-widest text-ink-3 uppercase">{p.brand}</p>
                   <p className="line-clamp-2 font-serif text-[12px] leading-tight">{p.title || 'Product name'}</p>
                   <p className="mt-1 text-[11px]"><b>{inr(p.price)}</b> {p.mrp > p.price && <><s className="text-ink-3">{inr(p.mrp)}</s> <span className="text-danger">{discount}%</span></>}</p>
-                  <div className="mt-1 flex gap-1">{p.colors.map((c) => <span key={c.name} className="h-2.5 w-2.5 rounded-full border" style={{ background: c.hex }} />)}</div>
+                  <div className="mt-1 flex gap-1">{p.colors.map((c, i) => <span key={`${c.name}-${i}`} className="h-2.5 w-2.5 rounded-full border" style={{ background: c.hex }} />)}</div>
                 </div>
               </div>
             </div>
@@ -793,7 +851,7 @@ function PhonePreview({ p, media, rules, rating, reviews, pdp }: { p: ProductInp
                 <p className="mt-1 text-[11px] text-ink-3">★ {rating ? rating.toFixed(1) : '—'} ({reviews})</p>
                 <p className="mt-2 text-base"><b>{inr(p.price)}</b> {p.mrp > p.price && <><s className="text-sm text-ink-3">{inr(p.mrp)}</s> <span className="text-sm text-danger">{discount}% OFF</span></>}</p>
                 <p className="mt-3 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">Colour: {activeColor}</p>
-                <div className="mt-1 flex gap-2">{p.colors.filter((c) => c.name).map((c) => <button key={c.name} type="button" title={c.name} onClick={() => { setColor(c.name); setThumb(0); }} className={cx('h-6 w-6 rounded-full border-2', c.name === activeColor ? 'border-gold' : 'border-white ring-1 ring-line')} style={{ background: c.hex }} />)}</div>
+                <div className="mt-1 flex gap-2">{p.colors.filter((c) => c.name).map((c, i) => <button key={`${c.name}-${i}`} type="button" title={c.name} onClick={() => { setColor(c.name); setThumb(0); }} className={cx('h-6 w-6 rounded-full border-2', c.name === activeColor ? 'border-gold' : 'border-white ring-1 ring-line')} style={{ background: c.hex }} />)}</div>
                 <p className="mt-3 text-[10px] font-semibold tracking-wide text-ink-3 uppercase">Size</p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {p.sizes.map((s) => (

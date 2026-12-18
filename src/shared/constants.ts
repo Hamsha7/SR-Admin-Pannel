@@ -49,11 +49,18 @@ export type Role = (typeof ROLES)[number];
 export const IMAGE_RULES = {
   mimes: ['image/jpeg', 'image/png', 'image/webp'],
   maxBytes: 10 * 1024 * 1024,
+  /** Raw phone photos may be bigger: they are resized and compressed in the browser before upload. */
+  maxInputBytes: 40 * 1024 * 1024,
   minShortSide: 1200,
   recommendedRatio: '4:5',
 };
 export const VIDEO_RULES = {
   mimes: ['video/mp4', 'video/quicktime'],
-  maxBytes: 100 * 1024 * 1024,
+  maxBytes: 50 * 1024 * 1024, // Supabase free plan caps a single upload at 50 MB
   recommendedMaxSec: 60,
 };
+
+/** Photos per colour (and in the "all colours" detail set). The app swipes through them in this order. */
+export const MAX_IMAGES_PER_GROUP = 8;
+/** Uploaded photos are resized so the long side is at most this, and compressed to WebP. */
+export const IMAGE_MAX_SIDE = 2000;

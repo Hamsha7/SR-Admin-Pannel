@@ -28,8 +28,8 @@ export function TaxonomyEditor({ data, banners, canWrite }: { data: any; banners
   const move = (table: any, id: string, scope?: { column: string; value: string }) =>
     canWrite && (
       <span className="inline-flex">
-        <ActionButton variant="ghost" action={() => moveAction(table, id, -1, scope)}><ArrowUp size={13} aria-label="Move up" /></ActionButton>
-        <ActionButton variant="ghost" action={() => moveAction(table, id, 1, scope)}><ArrowDown size={13} aria-label="Move down" /></ActionButton>
+        <ActionButton variant="ghost" label="Move up" action={() => moveAction(table, id, -1, scope)}><ArrowUp size={13} aria-hidden /></ActionButton>
+        <ActionButton variant="ghost" label="Move down" action={() => moveAction(table, id, 1, scope)}><ArrowDown size={13} aria-hidden /></ActionButton>
       </span>
     );
 

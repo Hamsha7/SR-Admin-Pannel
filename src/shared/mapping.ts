@@ -118,10 +118,9 @@ export interface AppProduct {
   updatedAt: string;
 }
 
-const ROLE_ORDER: Record<string, number> = { main: 0, front: 1, angle: 2, back: 3, detail: 4, fit: 5, showcase: 6 };
-
-function byRoleThenSort(a: BundleMedia, b: BundleMedia) {
-  return (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9) || a.sortOrder - b.sortOrder;
+/** Main photo first, then exactly the order the admin dragged the photos into. */
+function mainThenSort(a: BundleMedia, b: BundleMedia) {
+  return Number(b.role === 'main') - Number(a.role === 'main') || a.sortOrder - b.sortOrder;
 }
 
 function attrToString(v: unknown): string {
@@ -142,7 +141,7 @@ export function toAppProduct(b: ProductBundle, urlFor: UrlFor): AppProduct {
   const colors = [...b.colors].sort((x, y) => x.sortOrder - y.sortOrder);
   const colorName = new Map(colors.map((c) => [c.id, c.name]));
   const defaultColor = colors.find((c) => c.isDefault) ?? colors[0];
-  const images = b.media.filter((m) => m.kind === 'image').sort(byRoleThenSort);
+  const images = b.media.filter((m) => m.kind === 'image').sort(mainThenSort);
   const main = images.find((m) => m.role === 'main') ?? images[0];
 
   const galleryMedia = images.filter((m) => m.colorId === null || m.colorId === defaultColor?.id);

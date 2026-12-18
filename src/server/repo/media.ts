@@ -111,3 +111,80 @@ export async function deleteMedia(id: string, actor: Actor) {
     /* ignore */
   }
 }
+
+// ---------- import an image from a link (media picker "paste URL" and Excel import) ----------
+
+/** Google Drive / Dropbox share links → direct download links. */
+export function directImageUrl(raw: string) {
+  const u = new URL(raw.trim());
+  const drive = /\/file\/d\/([^/]+)/.exec(u.pathname) ?? (u.searchParams.get('id') ? [null, u.searchParams.get('id')] : null);
+  if (/(^|\.)drive\.google\.com$/.test(u.hostname) && drive?.[1]) return `https://drive.google.com/uc?export=download&id=${drive[1]}`;
+  if (/(^|\.)dropbox\.com$/.test(u.hostname)) {
+    u.searchParams.set('dl', '1');
+    return u.toString();
+  }
+  return u.toString();
+}
+
+function sniffImage(b: Uint8Array): 'image/jpeg' | 'image/png' | 'image/webp' | null {
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
+  return null;
+}
+
+/** Reads width/height from PNG, JPEG or WebP headers (no image library needed). */
+export function imageSize(b: Uint8Array, type: string): { width: number; height: number } | null {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  try {
+    if (type === 'image/png') return { width: dv.getUint32(16), height: dv.getUint32(20) };
+    if (type === 'image/webp') {
+      const chunk = String.fromCharCode(...b.slice(12, 16));
+      if (chunk === 'VP8X') return { width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)) };
+      if (chunk === 'VP8 ') return { width: dv.getUint16(26, true) & 0x3fff, height: dv.getUint16(28, true) & 0x3fff };
+      if (chunk === 'VP8L') {
+        const bits = dv.getUint32(21, true);
+        return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+      }
+    }
+    if (type === 'image/jpeg') {
+      let i = 2;
+      while (i < b.length) {
+        if (b[i] !== 0xff) return null;
+        const marker = b[i + 1];
+        const len = dv.getUint16(i + 2);
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { height: dv.getUint16(i + 5), width: dv.getUint16(i + 7) };
+        i += 2 + len;
+      }
+    }
+  } catch {
+    /* corrupt header */
+  }
+  return null;
+}
+
+const PRIVATE_HOST = /^(localhost|0\.|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$|\[?f[cd]|\[?fe80)/i;
+
+/** Downloads an https image into our storage (we never store third-party URLs) and registers it in the library. */
+export async function importImageFromUrl(rawUrl: string, opts: { bucket: Bucket; folder: string; altText?: string | null }, actor: Actor) {
+  const url = new URL(directImageUrl(rawUrl));
+  if (url.protocol !== 'https:') throw new Error('Only https:// links are allowed.');
+  if (PRIVATE_HOST.test(url.hostname) || url.hostname.endsWith('.internal') || url.hostname.endsWith('.local')) throw new Error('That address is not allowed.');
+  const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'SaintRomanAdmin/1.0 (image import)' } });
+  if (!res.ok) throw new Error(`Could not download (HTTP ${res.status}).`);
+  const len = Number(res.headers.get('content-length') ?? 0);
+  if (len > 10 * 1024 * 1024) throw new Error('Image is larger than 10 MB.');
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length > 10 * 1024 * 1024) throw new Error('Image is larger than 10 MB.');
+  const type = sniffImage(buf);
+  if (!type) throw new Error((res.headers.get('content-type') ?? '').includes('html') ? 'The link opens a web page, not an image (for Google Drive, share as “Anyone with the link”).' : 'The link is not a JPG, PNG or WebP image.');
+  const size = imageSize(buf, type);
+  const ext = type.split('/')[1].replace('jpeg', 'jpg');
+  const base = (url.pathname.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '') || 'image';
+  const key = buildKey(opts.folder, `${base.slice(0, 60)}.${ext}`);
+  await storage().putObject(opts.bucket, key, buf, type);
+  return registerMedia({
+    kind: 'image', bucket: opts.bucket, path: key, mime: type, sizeBytes: buf.length, width: size?.width ?? null, height: size?.height ?? null,
+    aspectRatio: null, originalName: decodeURIComponent(url.pathname.split('/').pop() ?? 'image').slice(0, 200), altText: opts.altText ?? null,
+  }, actor);
+}

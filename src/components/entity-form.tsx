@@ -2,7 +2,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Field, Input, Select, Textarea } from './ui';
-import { Modal, Toggle } from './client';
+import { Modal, Toggle, runSafely } from './client';
 import { DropZone, MediaPicker, MediaThumb, type EditorMedia } from './media';
 
 export type FieldDef =
@@ -33,19 +33,22 @@ export function EntityForm({ fields, initial, onSave, onDone, mediaInfo }: { fie
   const [media, setMedia] = useState<Record<string, EditorMedia | undefined>>(mediaInfo ?? {});
   const [picker, setPicker] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const set = (k: string, val: unknown) => setV((x) => ({ ...x, [k]: val }));
+  const set = (k: string, val: unknown) => { setSaved(false); setV((x) => ({ ...x, [k]: val })); };
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
+        setSaved(false);
         start(async () => {
-          const r = await onSave(v);
+          const r = await runSafely(() => onSave(v));
           if (r.error) setError(r.error);
           else {
             setError(null);
+            setSaved(true); // forms that stay on the page (settings, order fulfilment) confirm the save
             onDone?.();
             router.refresh();
           }
@@ -62,7 +65,7 @@ export function EntityForm({ fields, initial, onSave, onDone, mediaInfo }: { fie
               <div className="flex items-start gap-3">
                 {v[f.name] && <MediaThumb m={m} className="aspect-[4/5] w-24" onRemove={() => set(f.name, null)} />}
                 <div className="flex flex-col gap-2">
-                  <DropZone compact multiple={false} accept={f.kind === 'video' ? 'video/mp4,video/quicktime' : 'image/jpeg,image/png,image/webp'} folder={f.folder} purpose={f.purpose ?? 'cms'} onUploaded={(mm) => { setMedia((x) => ({ ...x, [mm.mediaId]: mm })); set(f.name, mm.mediaId); }}>
+                  <DropZone compact multiple={false} accept={f.kind === 'video' ? 'video/mp4,video/quicktime' : 'image/*'} folder={f.folder} purpose={f.purpose ?? 'cms'} onUploaded={(mm) => { setMedia((x) => ({ ...x, [mm.mediaId]: mm })); set(f.name, mm.mediaId); }}>
                     <span>Upload {f.kind ?? 'image'}</span>
                   </DropZone>
                   <Button size="sm" variant="ghost" onClick={() => setPicker(f.name)}>Pick from library</Button>
@@ -92,7 +95,8 @@ export function EntityForm({ fields, initial, onSave, onDone, mediaInfo }: { fie
         );
       })}
       {error && <p className="rounded-lg bg-danger-bg p-3 text-sm text-danger" role="alert">{error}</p>}
-      <div className="flex justify-end gap-2">
+      <div className="flex items-center justify-end gap-2">
+        {saved && !pending && !onDone && <span role="status" className="text-sm text-success">Saved.</span>}
         {onDone && <Button onClick={onDone}>Cancel</Button>}
         <Button type="submit" variant="primary" disabled={pending}>{pending ? 'Saving…' : 'Save'}</Button>
       </div>

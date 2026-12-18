@@ -3,10 +3,13 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Field, Input, Select, Table, Td, Th } from '@/components/ui';
 import { inr } from '@/lib/format';
+import { runSafely } from '@/components/client';
 import { previewOfferAction, saveOfferAction } from './actions';
 
+const EMPTY = { name: '', scope: 'category', scopeIds: [] as string[], discountType: 'percent', discountPercent: 20, flatAmount: '', badgeText: '', startsAt: '', endsAt: '' };
+
 export function OfferBuilder({ options }: { options: Record<'product' | 'category' | 'department', { id: string; label: string; styleCode?: string }[]> }) {
-  const [f, setF] = useState<Record<string, any>>({ name: '', scope: 'category', scopeIds: [], discountType: 'percent', discountPercent: 20, flatAmount: '', badgeText: '', startsAt: '', endsAt: '' });
+  const [f, setF] = useState<Record<string, any>>(EMPTY);
   const [preview, setPreview] = useState<any[] | null>(null);
   const [msg, setMsg] = useState<{ error?: string; ok?: string } | null>(null);
   const [q, setQ] = useState('');
@@ -19,7 +22,7 @@ export function OfferBuilder({ options }: { options: Record<'product' | 'categor
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Offer name" required className="sm:col-span-2"><Input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Winter Silk Event" /></Field>
         <Field label="Applies to">
-          <Select value={f.scope} onChange={(e) => { set('scope', e.target.value); set('scopeIds', []); }}>
+          <Select value={f.scope} onChange={(e) => { setF((x) => ({ ...x, scope: e.target.value, scopeIds: [] })); setQ(''); setPreview(null); }}>
             <option value="product">Products</option><option value="category">Categories</option><option value="department">Departments</option><option value="all">Whole catalog</option>
           </Select>
         </Field>
@@ -51,8 +54,8 @@ export function OfferBuilder({ options }: { options: Record<'product' | 'categor
           </Field>
         )}
         <div className="mt-3 flex gap-2">
-          <Button disabled={pending} onClick={() => start(async () => { const r = await previewOfferAction(f); if (r.error) setMsg({ error: r.error }); else { setMsg(null); setPreview(r.rows!); } })}>Preview affected products</Button>
-          <Button variant="primary" disabled={pending} onClick={() => start(async () => { const r = await saveOfferAction(null, f); if (r.error) setMsg({ error: r.error }); else { setMsg({ ok: 'Offer saved as a draft. Press “Apply now” in the list to change prices.' }); router.refresh(); } })}>Save offer</Button>
+          <Button disabled={pending} onClick={() => start(async () => { const r = await runSafely(() => previewOfferAction(f)); if (r.error || !('rows' in r)) setMsg({ error: r.error ?? 'Could not build the preview.' }); else { setMsg(null); setPreview(r.rows ?? []); } })}>{pending ? 'Working…' : 'Preview affected products'}</Button>
+          <Button variant="primary" disabled={pending} onClick={() => start(async () => { const r = await runSafely(() => saveOfferAction(null, f)); if (r.error) setMsg({ error: r.error }); else { setF(EMPTY); setPreview(null); setQ(''); setMsg({ ok: `“${f.name}” saved as a draft. Press “Apply now” in the list below to change prices.` }); router.refresh(); } })}>Save offer</Button>
         </div>
         {msg?.error && <p className="mt-2 text-sm text-danger">{msg.error}</p>}
         {msg?.ok && <p className="mt-2 text-sm text-success">{msg.ok}</p>}

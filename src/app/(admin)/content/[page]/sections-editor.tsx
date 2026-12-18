@@ -1,7 +1,7 @@
 'use client';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Badge, Card, cx } from '@/components/ui';
-import { ActionButton, ConfirmAction, Toggle } from '@/components/client';
+import { ActionButton, ConfirmAction, Toggle, runSafely } from '@/components/client';
 import { EntityFormButton, type FieldDef } from '@/components/entity-form';
 import type { EditorMedia } from '@/components/media';
 import { SECTION_TYPES } from '@/shared/constants';
@@ -22,6 +22,7 @@ export function SectionsEditor({ page, sections, media, slugs, categories, canWr
     { name: 'subtitle', label: 'Subtitle', type: 'text' },
     { name: 'ctaLabel', label: 'Button label', type: 'text', hint: 'e.g. SHOP NOW, VIEW ALL' },
     { name: 'mediaId', label: 'Image', type: 'media', folder: `pages/${page}`, purpose: 'cms' },
+    { name: 'textInImage', label: 'Text is part of the image (the app shows the image only, without the title/button on top)', type: 'checkbox' },
     { name: 'videoMediaId', label: 'Video (optional)', type: 'media', kind: 'video', folder: `pages/${page}/video`, purpose: 'cms' },
     { name: 'targetType', label: 'Tap goes to', type: 'select', options: [
       { value: 'category', label: 'Category listing' }, { value: 'product', label: 'Product' }, { value: 'collection', label: 'Collection' },
@@ -44,7 +45,7 @@ export function SectionsEditor({ page, sections, media, slugs, categories, canWr
     targetType: s.target?.type ?? '', targetValue: s.target?.category ?? s.target?.productId ?? s.target?.slug ?? s.target?.screen ?? s.target?.url ?? '', targetTitle: s.target?.title ?? '',
     railMode: s.productQuery ? 'rule' : s.productIds?.length ? 'manual' : 'none', railFlag: s.productQuery?.flag ?? '', railCategory: s.productQuery?.category ?? '',
     railDepartment: s.productQuery?.department ?? '', railLimit: s.productQuery?.limit ?? 8, manualProducts: (s.productIds ?? []).map((id: string) => slugs[id]).filter(Boolean).join(', '),
-    startsAt: toLocalInput(s.startsAt), endsAt: toLocalInput(s.endsAt), isActive: s.isActive,
+    startsAt: toLocalInput(s.startsAt), endsAt: toLocalInput(s.endsAt), isActive: s.isActive, textInImage: !!s.extra?.textInImage,
   });
 
   return (
@@ -60,6 +61,8 @@ export function SectionsEditor({ page, sections, media, slugs, categories, canWr
                 <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
                   <Badge>{s.sectionType.replace(/_/g, ' ')}</Badge>
                   {s.videoUrl && <Badge tone="gold">video</Badge>}
+                  {s.extra?.textInImage && <Badge>text in image</Badge>}
+                  {s.imageNeedsReplacement && <Badge tone="warn">replace image</Badge>}
                   {s.productQuery && <span>rule: {s.productQuery.flag ?? ''} {s.productQuery.category ?? ''} {s.productQuery.department ?? ''} ×{s.productQuery.limit}</span>}
                   {s.productIds?.length > 0 && <span>{s.productIds.length} hand-picked</span>}
                   {s.target && <span>→ {s.target.type}{s.target.category ? `: ${s.target.category}` : s.target.productId ? `: ${s.target.productId}` : s.target.screen ? `: ${s.target.screen}` : ''}</span>}
@@ -69,9 +72,9 @@ export function SectionsEditor({ page, sections, media, slugs, categories, canWr
               </div>
               {canWrite && (
                 <div className="flex shrink-0 items-center gap-1">
-                  <Toggle checked={s.isActive} onChange={(v) => start(async () => { await toggleSectionAction(page, s.id, v); router.refresh(); })} label={<span className="sr-only">Active</span>} />
-                  <ActionButton variant="ghost" action={() => moveSectionAction(page, ids, i, -1)}><ArrowUp size={13} aria-label="Move up" /></ActionButton>
-                  <ActionButton variant="ghost" action={() => moveSectionAction(page, ids, i, 1)}><ArrowDown size={13} aria-label="Move down" /></ActionButton>
+                  <Toggle checked={s.isActive} onChange={(v) => start(async () => { const r = await runSafely(() => toggleSectionAction(page, s.id, v)); if (r?.error) alert(`Could not change “${s.title || s.sectionType}”: ${r.error}`); router.refresh(); })} label={<span className="sr-only">Active</span>} />
+                  <ActionButton variant="ghost" label="Move up" action={() => moveSectionAction(page, ids, i, -1)}><ArrowUp size={13} aria-hidden /></ActionButton>
+                  <ActionButton variant="ghost" label="Move down" action={() => moveSectionAction(page, ids, i, 1)}><ArrowDown size={13} aria-hidden /></ActionButton>
                   <EntityFormButton variant="ghost" label="Edit" title="Edit section" fields={fields} initial={toForm(s)} mediaInfo={media} onSave={(v) => saveSectionAction(page, s.id, v)} />
                   <ConfirmAction label="Delete" confirmText="Delete this section from the app screen?" action={() => deleteSectionAction(page, s.id)} />
                 </div>
@@ -115,7 +118,7 @@ function PreviewBlock({ s }: { s: any }) {
   return (
     <div className={cx('relative overflow-hidden rounded-lg bg-sand', h)}>
       {s.videoUrl ? <video src={s.videoUrl} muted autoPlay loop playsInline className="h-full w-full object-cover" /> : s.imageUrl && <img src={s.imageUrl} alt="" className="h-full w-full object-cover" />}
-      {s.title && <span className="absolute bottom-1.5 left-2 font-serif text-xs text-white drop-shadow">{s.title}</span>}
+      {s.title && !s.extra?.textInImage && <span className="absolute bottom-1.5 left-2 font-serif text-xs text-white drop-shadow">{s.title}</span>}
       {t === 'video_reel' && !s.videoUrl && <span className="absolute inset-0 grid place-items-center text-[10px] text-ink-3">video slot (empty)</span>}
     </div>
   );

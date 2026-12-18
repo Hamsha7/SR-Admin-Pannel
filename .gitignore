@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-build/
 out/
 .local-media/
 .env
@@ -9,3 +10,4 @@ next-env.d.ts
 .vercel
 npm-debug.log*
 .DS_Store
+db/backups/

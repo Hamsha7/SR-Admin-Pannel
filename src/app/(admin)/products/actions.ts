@@ -84,8 +84,8 @@ const ALLOWED: Record<string, { bucket: Bucket; kind: 'image' | 'video'; max: nu
   'image/jpeg': { bucket: 'product-images', kind: 'image', max: 10 * 1024 * 1024 },
   'image/png': { bucket: 'product-images', kind: 'image', max: 10 * 1024 * 1024 },
   'image/webp': { bucket: 'product-images', kind: 'image', max: 10 * 1024 * 1024 },
-  'video/mp4': { bucket: 'product-videos', kind: 'video', max: 100 * 1024 * 1024 },
-  'video/quicktime': { bucket: 'product-videos', kind: 'video', max: 100 * 1024 * 1024 },
+  'video/mp4': { bucket: 'product-videos', kind: 'video', max: 50 * 1024 * 1024 },
+  'video/quicktime': { bucket: 'product-videos', kind: 'video', max: 50 * 1024 * 1024 },
 };
 
 export async function getUploadTargetAction(input: { filename: string; contentType: string; size: number; folder: string; purpose: 'product' | 'cms' | 'poster' }) {
@@ -93,8 +93,9 @@ export async function getUploadTargetAction(input: { filename: string; contentTy
     await assertCan('media.write');
     const rule = ALLOWED[input.contentType];
     if (!rule) return { error: 'Only JPG, PNG, WebP images and MP4/MOV videos are allowed.' };
+    if (input.purpose === 'poster' && rule.kind !== 'image') return { error: 'Poster must be an image.' };
     if (input.size > rule.max) return { error: `File is too large (max ${rule.max / 1024 / 1024} MB).` };
-    const bucket: Bucket = input.purpose === 'cms' && rule.kind === 'image' ? 'cms-media' : input.purpose === 'poster' ? 'product-videos' : rule.bucket;
+    const bucket: Bucket = input.purpose === 'cms' && rule.kind === 'image' ? 'cms-media' : input.purpose === 'poster' ? 'product-images' : rule.bucket;
     const folder = input.folder.replace(/[^a-z0-9/_-]/gi, '').slice(0, 120) || 'uploads';
     const t = await createUploadTarget(bucket, folder, input.filename, input.contentType);
     return { bucket, ...t };

@@ -59,12 +59,20 @@ STORAGE_PROVIDER=local
 Sign in with any email created by `admin:create` plus `DEV_AUTH_PASSWORD`. Files go to `.local-media/`.
 Both dev providers refuse to run in production.
 
-## 3. Deploy
+## 3. Deploy (Vercel)
 
-Vercel works out of the box (`npm run build`). Add the same env vars there. `vercel.json` runs
-`/v1/jobs/tick` every 5 minutes for scheduled publishing, scheduled notifications and date-based content
-(Vercel Hobby only allows daily crons; on Hobby use any external cron that calls
-`GET /v1/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`).
+1. Push this folder to a private GitHub repo (`.env.local` is git-ignored, never commit it), then in Vercel: **Add New → Project → Import** that repo. Framework is detected as Next.js.
+2. **Environment variables** (Settings → Environment Variables), same names as `.env.local`:
+   `DATABASE_URL` (use the **6543 transaction pooler** URL on Vercel; the code turns off query pipelining there, which is what used to hang),
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_PROVIDER=supabase`, `STORAGE_PROVIDER=supabase`,
+   `CRON_SECRET`, `SESSION_HOURS=12`, `ADMIN_BASE_URL=https://<your-project>.vercel.app`.
+3. Deploy. `vercel.json` pins functions to **dub1 (Dublin)**, next to the Supabase database in eu-west-1, so every query is ~1 ms instead of ~200 ms from India. Saving products and Excel imports are much faster there than on a laptop.
+4. Supabase → Authentication → URL Configuration: set Site URL to the Vercel URL and add `https://<your-project>.vercel.app/auth/callback` to Redirect URLs (password reset emails).
+5. Point the app's API base URL at `https://<your-project>.vercel.app/v1` (it then works on any network, not just home Wi-Fi).
+
+Cron: `vercel.json` calls `/v1/jobs/tick` once a day (the Hobby plan allows only daily crons). Scheduled products already go live on time
+without it (the app API checks publish dates itself); the tick sends scheduled notifications. For notifications on the minute, use Vercel Pro
+(`*/5 * * * *`) or a free external cron (e.g. cron-job.org) calling `GET /v1/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`.
 
 The `/v1` API can also run on its own: `npm run api:standalone` (port `PORT`, default 4000).
 
@@ -88,6 +96,13 @@ The `/v1` API can also run on its own: `npm run api:standalone` (port `PORT`, de
 - **Product page text tab:** fills the app's *Atelier Specifications* sections: description + bullet points, fabric/traceability/craft,
   care rituals, delivery & doorstep fitting (blank = store default), extra sections, Fit Intelligence note, % recommend and starting rating.
   The four section headings and the default delivery/fit texts are in **Settings**.
+- **Photos:** drop any phone photos (up to 40 MB each). They are turned upright, fitted to 4:5 portrait without cropping (padded with the photo's own
+  background colour), resized to 2000 px and compressed to WebP before upload, with automatic retries. Up to **8 photos per colour** (and 8 extra detail
+  photos); drag thumbnails to set the swipe order. The `/v1` API returns them in exactly that order (main photo first). Old screenshot crops are marked
+  **REPLACE PHOTO**, small images **LOW RES**; Media library → "Needs photo" lists them all.
+- **Import from Excel** (Products → Import from Excel): download the template, one row per product (existing Style Code = update, blank cells keep
+  values), photos as https links (copied into our storage). Preview shows errors per row before anything is saved; error and result reports download as CSV.
+- **Banners:** tick "Text is part of the image" when the picture already contains its headline/button; the app then shows the image only.
 - **Photos by colour tab:** each colour has its own photo set. In the app, tapping a colour switches the gallery to that colour's photos
   (try it in the preview on the right).
 - **Reviews:** add, edit, approve, reject or delete reviews. The shown rating = starting rating + approved reviews.
@@ -111,7 +126,7 @@ The `/v1` API can also run on its own: `npm run api:standalone` (port `PORT`, de
 | `npm run db:migrate` | Apply `db/migrations/*.sql` |
 | `npm run db:seed [-- --reset] [-- --assets <dir>]` | Seed data (refuses on production) |
 | `npm run seed:catalog -- <path to app src/data/catalog.ts>` | Re-extract `db/seed/catalog-products.json` from the app's catalog file (read only) |
-| `npm run admin:create -- <email> <password> <role> [name]` | Create an admin user |
+| `npm run admin:create -- <email> <password> <role> [name]` | Create an admin user, or reset an existing admin's password |
 | `npm run api:standalone` | Run only the `/v1` API with Node |
 
 ## 7. Layout

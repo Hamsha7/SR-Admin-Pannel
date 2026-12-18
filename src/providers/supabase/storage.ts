@@ -51,7 +51,7 @@ export const supabaseStorage: StorageProvider = {
       if (!have.has(b)) {
         const { error } = await client().storage.createBucket(b, {
           public: true,
-          fileSizeLimit: b === 'product-videos' ? 100 * 1024 * 1024 : 10 * 1024 * 1024,
+          fileSizeLimit: b === 'product-videos' ? 50 * 1024 * 1024 : 20 * 1024 * 1024,
           allowedMimeTypes:
             b === 'product-videos'
               ? ['video/mp4', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp']

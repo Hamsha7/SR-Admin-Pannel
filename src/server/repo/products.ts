@@ -431,66 +431,75 @@ async function saveChildren(tx: Tx, id: string, input: ProductInput, actor: Acto
   // variants: upsert on (color, size); log stock changes
   const oldVariants = await tx`select id, color_id, size, stock_qty, sku from product_variants where product_id = ${id}`;
   const oldByKey = new Map(oldVariants.map((v) => [`${v.colorId}|${v.size}`, v]));
+  // Batched: one statement per kind of change instead of one per SKU. Every query is a network round trip
+  // (≈200 ms from India to the EU database), so a per-row loop made Save/Duplicate take 15–30 s.
   const keepVariants: string[] = [];
   const sizeSet = new Set(input.sizes);
+  const updates: { id: string; sku: string; stock_qty: number; low_stock_threshold: number; is_active: boolean }[] = [];
+  const inserts: { productId: string; colorId: string; size: string; sku: string; stockQty: number; lowStockThreshold: number; isActive: boolean }[] = [];
+  const movements: { variantId: string; sku: string; oldQty: number | null; newQty: number; reason: string; actorId: string }[] = [];
   for (const v of input.variants) {
     const colorId = colorIds.get(v.colorName);
     if (!colorId || !sizeSet.has(v.size)) continue; // colour or size removed
     const old = oldByKey.get(`${colorId}|${v.size}`);
-    const values = { sku: v.sku, stockQty: v.stockQty, lowStockThreshold: v.lowStockThreshold, isActive: v.isActive };
-    try {
-      if (old) {
-        await tx`update product_variants set ${tx(values)} where id = ${old.id}`;
-        keepVariants.push(old.id as string);
-        if (old.stockQty !== v.stockQty) {
-          await tx`insert into stock_movements (variant_id, sku, old_qty, new_qty, reason, actor_id)
-                   values (${old.id}, ${v.sku}, ${old.stockQty}, ${v.stockQty}, 'product_editor', ${actor.id})`;
-        }
-      } else {
-        const [r] = await tx`insert into product_variants ${tx({ ...values, productId: id, colorId, size: v.size })} returning id`;
-        keepVariants.push(r.id as string);
-        await tx`insert into stock_movements (variant_id, sku, old_qty, new_qty, reason, actor_id)
-                 values (${r.id}, ${v.sku}, null, ${v.stockQty}, 'created', ${actor.id})`;
-      }
-    } catch (e) {
-      throw friendlyDbError(e);
+    if (old) {
+      updates.push({ id: old.id as string, sku: v.sku, stock_qty: v.stockQty, low_stock_threshold: v.lowStockThreshold, is_active: v.isActive });
+      keepVariants.push(old.id as string);
+      if (old.stockQty !== v.stockQty) movements.push({ variantId: old.id as string, sku: v.sku, oldQty: old.stockQty as number, newQty: v.stockQty, reason: 'product_editor', actorId: actor.id });
+    } else {
+      inserts.push({ productId: id, colorId, size: v.size, sku: v.sku, stockQty: v.stockQty, lowStockThreshold: v.lowStockThreshold, isActive: v.isActive });
     }
   }
-  await tx`delete from product_variants where product_id = ${id} and not (id = any(${keepVariants}::uuid[]))`;
+  try {
+    if (updates.length) {
+      await tx`update product_variants as pv
+               set sku = d.sku, stock_qty = d.stock_qty, low_stock_threshold = d.low_stock_threshold, is_active = d.is_active
+               from jsonb_to_recordset(${tx.json(updates as any)}::jsonb) as d(id uuid, sku text, stock_qty int, low_stock_threshold int, is_active boolean)
+               where pv.id = d.id`;
+    }
+    // drop removed SKUs before inserting new ones, so a re-added size can reuse its old SKU
+    await tx`delete from product_variants where product_id = ${id} and not (id = any(${keepVariants}::uuid[]))`;
+    if (inserts.length) {
+      const created = await tx`insert into product_variants ${tx(inserts as any)} returning id, sku, stock_qty`;
+      for (const r of created) movements.push({ variantId: r.id as string, sku: r.sku as string, oldQty: null, newQty: r.stockQty as number, reason: 'created', actorId: actor.id });
+    }
+    if (movements.length) await tx`insert into stock_movements ${tx(movements as any)}`;
+  } catch (e) {
+    throw friendlyDbError(e);
+  }
 
   // media
   await tx`delete from product_media where product_id = ${id}`;
-  for (const [i, m] of input.media.entries()) {
+  const mediaRows = input.media.flatMap((m, i) => {
     const colorId = m.colorName ? colorIds.get(m.colorName) ?? null : null;
-    if (m.colorName && !colorId) continue;
-    await tx`insert into product_media ${tx({
-      productId: id, mediaId: m.mediaId, colorId, kind: m.kind, role: m.role, autoplayMuted: m.autoplayMuted, loop: m.loop, sortOrder: m.sortOrder ?? i,
-    })}`;
-  }
+    if (m.colorName && !colorId) return [];
+    return [{ productId: id, mediaId: m.mediaId, colorId, kind: m.kind, role: m.role, autoplayMuted: m.autoplayMuted, loop: m.loop, sortOrder: m.sortOrder ?? i }];
+  });
+  if (mediaRows.length) await tx`insert into product_media ${tx(mediaRows as any)}`;
 
   // video placements driven by the product's main video
   await tx`delete from video_placements where product_id = ${id}`;
   const mainVideo = input.media.find((m) => m.kind === 'video' && m.role === 'showcase' && !m.colorName) ?? input.media.find((m) => m.kind === 'video');
   if (mainVideo) {
-    for (const placement of ['product_page', ...input.videoPlacements]) {
-      await tx`insert into video_placements ${tx({ videoMediaId: mainVideo.mediaId, placement, productId: id, title: input.title, createdBy: actor.id })}`;
-    }
+    const rows = [...new Set(['product_page', ...input.videoPlacements])].map((placement) => ({ videoMediaId: mainVideo.mediaId, placement, productId: id, title: input.title, createdBy: actor.id }));
+    await tx`insert into video_placements ${tx(rows as any)}`;
   }
 
   // attributes
   await tx`delete from product_attributes where product_id = ${id}`;
   const defs = await tx`select id from attribute_definitions where category_id = ${input.categoryId}`;
   const allowed = new Set(defs.map((d) => d.id as string));
-  for (const [defId, value] of Object.entries(input.attributes)) {
-    if (!allowed.has(defId) || value === '' || (Array.isArray(value) && value.length === 0)) continue;
-    await tx`insert into product_attributes ${tx({ productId: id, attributeDefinitionId: defId, value: tx.json(value as any) } as any)}`;
-  }
+  const attrRows = Object.entries(input.attributes)
+    .filter(([defId, value]) => allowed.has(defId) && value !== '' && !(Array.isArray(value) && value.length === 0))
+    .map(([defId, value]) => ({ productId: id, attributeDefinitionId: defId, value: tx.json(value as any) }));
+  if (attrRows.length) await tx`insert into product_attributes ${tx(attrRows as any)}`;
 
   // related / matching set (both directions)
   await tx`delete from product_relations where product_id = ${id}`;
-  for (const rid of input.relatedIds.filter((r) => r !== id)) {
-    await tx`insert into product_relations (product_id, related_product_id, type) values (${id}, ${rid}, 'matching_set') on conflict do nothing`;
-    await tx`insert into product_relations (product_id, related_product_id, type) values (${rid}, ${id}, 'matching_set') on conflict do nothing`;
+  const related = [...new Set(input.relatedIds.filter((r) => r !== id))];
+  if (related.length) {
+    const pairs = related.flatMap((rid) => [{ productId: id, relatedProductId: rid, type: 'matching_set' }, { productId: rid, relatedProductId: id, type: 'matching_set' }]);
+    await tx`insert into product_relations ${tx(pairs as any)} on conflict do nothing`;
   }
 }
 

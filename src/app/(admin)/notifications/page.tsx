@@ -38,8 +38,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                 {canSend && ['draft', 'scheduled'].includes(n.status) && (
                   <>
                     <LinkButton size="sm" variant="ghost" href={`/notifications/new?id=${n.id}`}>Edit</LinkButton>
-                    <ConfirmAction variant="primary" label="Send now" confirmText={`Send “${n.title}” to ${n.audience === 'all' ? 'all shoppers' : `${n.audience} shoppers`} now? This can’t be undone.`} action={() => sendNowAction(n.id)} />
-                    <ConfirmAction label="Cancel" confirmText="Cancel this notification?" action={() => cancelNotificationAction(n.id)} />
+                    <ConfirmAction variant="primary" label="Send now" confirmText={`Send “${n.title}” to ${n.audience === 'all' ? 'all shoppers' : `${n.audience} shoppers`} now? This can’t be undone.`} action={sendNowAction.bind(null, n.id)} />
+                    <ConfirmAction label="Cancel" confirmText="Cancel this notification?" action={cancelNotificationAction.bind(null, n.id)} />
                   </>
                 )}
               </Td>

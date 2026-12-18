@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AUDIENCES, BADGE_TONES, MEDIA_ROLES, NOTIFICATION_CATEGORIES, PRODUCT_STATUSES, TAG_TONES } from './constants';
+import { AUDIENCES, BADGE_TONES, MAX_IMAGES_PER_GROUP, MEDIA_ROLES, NOTIFICATION_CATEGORIES, PRODUCT_STATUSES, TAG_TONES } from './constants';
 
 export const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 export const STYLE_CODE_RE = /^SR-[A-Z]{2,4}-\d{3,}$/;
@@ -107,6 +107,15 @@ export const productInputSchema = z
     if (new Set(skus).size !== skus.length) ctx.addIssue({ code: 'custom', path: ['variants'], message: 'SKUs must be unique' });
     if (p.popularSize && !p.sizes.includes(p.popularSize))
       ctx.addIssue({ code: 'custom', path: ['popularSize'], message: 'Popular size must be one of the selected sizes' });
+    const perGroup = new Map<string, number>();
+    for (const m of p.media) {
+      if (m.kind !== 'image' || m.role === 'main') continue;
+      const k = m.colorName ?? '';
+      perGroup.set(k, (perGroup.get(k) ?? 0) + 1);
+    }
+    for (const [k, n] of perGroup)
+      if (n > MAX_IMAGES_PER_GROUP)
+        ctx.addIssue({ code: 'custom', path: ['media'], message: `${k || 'Extra detail'} photos: at most ${MAX_IMAGES_PER_GROUP} (now ${n})` });
     if (p.status === 'scheduled' && !p.publishAt)
       ctx.addIssue({ code: 'custom', path: ['publishAt'], message: 'Pick a publish date to schedule' });
     if (p.publishAt && p.unpublishAt && new Date(p.unpublishAt) <= new Date(p.publishAt))
@@ -280,5 +289,7 @@ export const pageSectionSchema = z.object({
   startsAt: z.string().nullable().default(null),
   endsAt: z.string().nullable().default(null),
   isActive: z.boolean().default(true),
+  /** The banner image already contains its headline/button: the app shows the image only, no overlay text. */
+  textInImage: z.boolean().default(false),
 });
 export type PageSectionInput = z.infer<typeof pageSectionSchema>;

@@ -26,12 +26,16 @@ function parse(f: Record<string, any>) {
   });
 }
 
-export async function previewOfferAction(f: Record<string, any>) {
-  await assertCan('catalog.price');
-  const p = parse(f);
-  if (!p.success) return { error: p.error.issues.map((i) => i.message).join('; ') };
-  const rows = await offerScopeProducts(p.data);
-  return { rows: rows.map((r: any) => ({ id: r.id, title: r.title, styleCode: r.styleCode, mrp: r.mrp, price: r.price, newPrice: offerPrice(r.mrp, p.data) })) };
+export async function previewOfferAction(f: Record<string, any>): Promise<{ error?: string; rows?: any[] }> {
+  try {
+    await assertCan('catalog.price');
+    const p = parse(f);
+    if (!p.success) return { error: p.error.issues.map((i) => i.message).join('; ') };
+    const rows = await offerScopeProducts(p.data);
+    return { rows: rows.map((r: any) => ({ id: r.id, title: r.title, styleCode: r.styleCode, mrp: r.mrp, price: r.price, newPrice: offerPrice(r.mrp, p.data) })) };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }
 
 export async function saveOfferAction(id: string | null, f: Record<string, any>) {

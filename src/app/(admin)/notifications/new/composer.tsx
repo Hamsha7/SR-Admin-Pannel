@@ -2,7 +2,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Card, Field, Input, Select, Textarea, cx } from '@/components/ui';
-import { Modal, Toggle } from '@/components/client';
+import { Modal, Toggle, runSafely } from '@/components/client';
 import { DropZone, MediaThumb, type EditorMedia } from '@/components/media';
 import { NOTIFICATION_CATEGORIES, TAG_TONES } from '@/shared/constants';
 import { saveNotificationAction } from '../actions';
@@ -16,7 +16,7 @@ export function Composer({ id, initial, media: initialMedia }: { id: string | nu
   const router = useRouter();
   const set = (k: string, v: any) => setF((x) => ({ ...x, [k]: v }));
   const run = (mode: 'draft' | 'send' | 'schedule') => start(async () => {
-    const r = await saveNotificationAction(id, f, mode);
+    const r = await runSafely(() => saveNotificationAction(id, f, mode));
     if (r.error) { setErr(r.error); setConfirm(false); } else router.push('/notifications');
   });
   const tone: Record<string, string> = { sand: 'bg-sand text-ink', dark: 'bg-obsidian text-white', blush: 'bg-[#FADCD9] text-ink', light: 'bg-white text-ink border' };
@@ -34,7 +34,7 @@ export function Composer({ id, initial, media: initialMedia }: { id: string | nu
           <Field label="Image (optional)">
             <div className="flex gap-3">
               {f.imageMediaId && <MediaThumb m={media[f.imageMediaId]} className="aspect-square w-20" onRemove={() => set('imageMediaId', null)} />}
-              <DropZone compact multiple={false} accept="image/jpeg,image/png,image/webp" folder="notifications" purpose="cms" onUploaded={(m) => { setMedia((x) => ({ ...x, [m.mediaId]: m })); set('imageMediaId', m.mediaId); }}><span>Upload image</span></DropZone>
+              <DropZone compact multiple={false} accept="image/*" folder="notifications" purpose="cms" onUploaded={(m) => { setMedia((x) => ({ ...x, [m.mediaId]: m })); set('imageMediaId', m.mediaId); }}><span>Upload image</span></DropZone>
             </div>
           </Field>
           <Field label="Tap opens (deep link)">
@@ -51,7 +51,7 @@ export function Composer({ id, initial, media: initialMedia }: { id: string | nu
         </div>
         {err && <p className="mt-4 rounded-lg bg-danger-bg p-3 text-sm text-danger">{err}</p>}
         <div className="mt-6 flex flex-wrap justify-end gap-2">
-          <Button disabled={pending} onClick={() => run('draft')}>Save draft</Button>
+          <Button disabled={pending} onClick={() => run('draft')}>{pending ? 'Working…' : 'Save draft'}</Button>
           {f.scheduledAt && <Button variant="gold" disabled={pending} onClick={() => run('schedule')}>Schedule</Button>}
           <Button variant="primary" disabled={pending} onClick={() => setConfirm(true)}>Send now</Button>
         </div>

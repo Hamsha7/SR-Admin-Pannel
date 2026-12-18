@@ -11,8 +11,8 @@ export function MediaUpload() {
   const [count, setCount] = useState(0);
   return (
     <div className="mb-4">
-      <DropZone accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" folder="library" purpose="cms" onUploaded={() => { setCount((c) => c + 1); router.refresh(); }}>
-        <span className="text-sm">Drop images or videos here, or click to upload · images up to 10 MB (converted to WebP), videos up to 100 MB</span>
+      <DropZone accept="image/*,video/mp4,video/quicktime" folder="library" purpose="cms" onUploaded={() => { setCount((c) => c + 1); router.refresh(); }}>
+        <span className="text-sm">Drop images or videos here, or click to upload · images up to 10 MB (converted to WebP), videos up to 50 MB</span>
       </DropZone>
       {count > 0 && <p className="mt-1 text-xs text-success">{count} file(s) uploaded.</p>}
     </div>
@@ -78,7 +78,7 @@ function MediaDetails({ m, canWrite, onClose }: { m: any; canWrite: boolean; onC
             <Button variant="primary" disabled={pending} onClick={() => start(async () => { const r = await updateMediaMetaAction(m.id, alt, tags); if (r.error) setMsg(r.error); else { router.refresh(); onClose(); } })}>Save details</Button>
             <label className="cursor-pointer">
               <span className="inline-flex h-10 items-center rounded-lg border border-line-strong bg-white px-4 text-sm hover:border-ink-3">Replace file…</span>
-              <input type="file" hidden accept={m.kind === 'video' ? 'video/mp4,video/quicktime' : 'image/jpeg,image/png,image/webp'} onChange={(e) => {
+              <input type="file" hidden accept={m.kind === 'video' ? 'video/mp4,video/quicktime' : 'image/*'} onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
                 start(async () => {

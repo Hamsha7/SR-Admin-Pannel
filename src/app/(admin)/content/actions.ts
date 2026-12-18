@@ -38,7 +38,7 @@ export async function saveSectionAction(page: string, id: string | null, f: Reco
     const parsed = pageSectionSchema.safeParse({
       id: id ?? undefined, page, sectionType: f.sectionType, title: f.title || null, subtitle: f.subtitle || null, ctaLabel: f.ctaLabel || null,
       mediaId: f.mediaId || null, videoMediaId: f.videoMediaId || null, target, productQuery, productIds: f.railMode === 'manual' ? productIds : [],
-      startsAt: fromLocalInput(f.startsAt), endsAt: fromLocalInput(f.endsAt), isActive: !!f.isActive,
+      startsAt: fromLocalInput(f.startsAt), endsAt: fromLocalInput(f.endsAt), isActive: !!f.isActive, textInImage: !!f.textInImage,
     });
     if (!parsed.success) return { error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
     await saveSection(parsed.data, admin);

@@ -207,3 +207,19 @@ export async function publicReviews(productId: string, limit = 20, offset = 0) {
     date: new Date(r.createdAt).toISOString(),
   }));
 }
+
+/** A review sent from the app: always pending and unverified until an admin approves it in the Reviews screen. */
+export async function submitReview(
+  productId: string,
+  r: {
+    author: string; city?: string; size?: string; shade?: string; rating: number; headline?: string; text: string;
+    recommends?: boolean; dimensions?: string[];
+  },
+): Promise<string> {
+  const [row] = await sql`
+    insert into reviews (product_id, author_name, city, size, shade, rating, headline, text, verified, recommends, dimensions, status)
+    values (${productId}, ${r.author}, ${r.city ?? null}, ${r.size ?? null}, ${r.shade ?? null}, ${r.rating},
+            ${r.headline ?? null}, ${r.text}, false, ${r.recommends ?? null}, ${r.dimensions ?? []}::text[], 'pending')
+    returning id`;
+  return row.id as string;
+}

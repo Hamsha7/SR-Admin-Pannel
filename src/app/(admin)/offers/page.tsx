@@ -38,9 +38,9 @@ export default async function OffersPage() {
               <Td className="text-xs">{o.startsAt ? dateTime(o.startsAt) : '—'} – {o.endsAt ? dateTime(o.endsAt) : '—'}</Td>
               <Td><Badge tone={o.status === 'applied' ? 'success' : o.status === 'reverted' ? 'neutral' : 'gold'}>{o.status}</Badge></Td>
               <Td className="whitespace-nowrap text-right">
-                {canPrice && o.status !== 'applied' && <ConfirmAction variant="primary" label="Apply now" confirmText={`Change prices on every product in “${o.name}”? They update in the app right away.`} action={() => applyOfferAction(o.id)} />}
-                {canPrice && o.status === 'applied' && <ConfirmAction variant="secondary" label="Revert" confirmText="Restore the prices these products had before the offer?" action={() => revertOfferAction(o.id)} />}
-                {canPrice && o.status !== 'applied' && <ConfirmAction label="Delete" confirmText="Delete this offer?" action={() => deleteOfferAction(o.id)} />}
+                {canPrice && o.status !== 'applied' && <ConfirmAction variant="primary" label="Apply now" confirmText={`Change prices on every product in “${o.name}”? They update in the app right away.`} action={applyOfferAction.bind(null, o.id)} />}
+                {canPrice && o.status === 'applied' && <ConfirmAction variant="secondary" label="Revert" confirmText="Restore the prices these products had before the offer?" action={revertOfferAction.bind(null, o.id)} />}
+                {canPrice && o.status !== 'applied' && <ConfirmAction label="Delete" confirmText="Delete this offer?" action={deleteOfferAction.bind(null, o.id)} />}
               </Td>
             </tr>
           ))}

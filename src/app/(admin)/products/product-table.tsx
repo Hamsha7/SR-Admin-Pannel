@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Badge, Button, Empty, Input, Select, StatusBadge, Swatch, Table, Td, Th, cx } from '@/components/ui';
-import { Modal } from '@/components/client';
+import { Modal, runSafely } from '@/components/client';
 import { inr, dateTime } from '@/lib/format';
 import { Pencil, Copy, Trash2 } from 'lucide-react';
 import { bulkAction, deleteProductsAction } from './actions';
@@ -15,6 +15,7 @@ export function ProductTable({ rows, canPrice, canWrite }: { rows: any[]; canPri
   const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState<{ message?: string; error?: string } | null>(null);
   const [pending, start] = useTransition();
+  const [working, setWorking] = useState<string | null>(null);
   const router = useRouter();
   const all = rows.length > 0 && sel.length === rows.length;
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -22,20 +23,24 @@ export function ProductTable({ rows, canPrice, canWrite }: { rows: any[]; canPri
   const [rowDelete, setRowDelete] = useState<any | null>(null);
   const deleteRow = () =>
     start(async () => {
-      const res = await deleteProductsAction([rowDelete.id]);
+      const res = await runSafely(() => deleteProductsAction([rowDelete.id]));
       setMsg(res);
       setRowDelete(null);
       router.refresh();
     });
-  const duplicateRow = (id: string) =>
+  const duplicateRow = (id: string, title: string) => {
+    setMsg(null);
+    setWorking(`Duplicating “${title}” as a draft…`);
     start(async () => {
-      const res = await bulkAction([id], 'duplicate');
+      const res = await runSafely(() => bulkAction([id], 'duplicate'));
+      setWorking(null);
       setMsg(res);
       router.refresh();
     });
+  };
   const run = () =>
     start(async () => {
-      const res = action === 'delete' ? await deleteProductsAction(sel) : await bulkAction(sel, action as any, percent);
+      const res = await runSafely(() => (action === 'delete' ? deleteProductsAction(sel) : bulkAction(sel, action as any, percent)));
       setMsg(res);
       setConfirm(false);
       setSel([]);
@@ -46,6 +51,7 @@ export function ProductTable({ rows, canPrice, canWrite }: { rows: any[]; canPri
   if (rows.length === 0) return <Empty title="No products match">Try clearing the filters.</Empty>;
   return (
     <>
+      {pending && working && <p role="status" className="mb-3 rounded-lg bg-gold-soft px-3 py-2 text-sm text-ink">{working}</p>}
       {msg && (
         <div className="mb-3 space-y-1 text-sm">
           {msg.message && <p className="rounded-lg bg-success-bg px-3 py-2 text-success">{msg.message}</p>}
@@ -159,7 +165,7 @@ export function ProductTable({ rows, canPrice, canWrite }: { rows: any[]; canPri
                     <Pencil size={13} /> Edit
                   </Link>
                   {canPrice && (
-                    <button type="button" disabled={pending} onClick={() => duplicateRow(r.id)} title="Duplicate as draft" aria-label={`Duplicate ${r.title}`} className="rounded-lg border border-line-strong bg-white px-2 py-1 text-ink-2 hover:border-obsidian">
+                    <button type="button" disabled={pending} onClick={() => duplicateRow(r.id, r.title)} title="Duplicate as draft" aria-label={`Duplicate ${r.title}`} className="rounded-lg border border-line-strong bg-white px-2 py-1 text-ink-2 hover:border-obsidian disabled:cursor-wait disabled:opacity-50">
                       <Copy size={13} />
                     </button>
                   )}

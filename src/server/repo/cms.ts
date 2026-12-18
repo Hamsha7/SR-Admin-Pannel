@@ -5,12 +5,13 @@ import type { PageSectionInput } from '@/shared/schemas';
 
 export async function listSections(page: string) {
   const rows = await sql`
-    select s.*, m.bucket as m_bucket, m.path as m_path, v.bucket as v_bucket, v.path as v_path
+    select s.*, m.bucket as m_bucket, m.path as m_path, m.needs_photo as m_needs_photo, v.bucket as v_bucket, v.path as v_path
     from page_sections s left join media m on m.id = s.media_id left join media v on v.id = s.video_media_id
     where s.page = ${page} order by s.sort_order, s.created_at`;
   return rows.map((s: any) => ({
     ...s,
     imageUrl: s.mPath ? urlFor(s.mBucket, s.mPath, 'card') : null,
+    imageNeedsReplacement: !!s.mNeedsPhoto,
     videoUrl: s.vPath ? urlFor(s.vBucket, s.vPath) : null,
     isLiveNow: s.isActive && (!s.startsAt || new Date(s.startsAt) <= new Date()) && (!s.endsAt || new Date(s.endsAt) > new Date()),
   }));
@@ -35,12 +36,12 @@ export async function saveSection(input: PageSectionInput, actor: Actor) {
   };
   if (input.id) {
     const [before] = await sql`select * from page_sections where id = ${input.id}`;
-    await sql`update page_sections set ${sql(values as any)} where id = ${input.id}`;
+    await sql`update page_sections set ${sql(values as any)}, extra = coalesce(extra, '{}'::jsonb) || ${sql.json({ textInImage: input.textInImage })} where id = ${input.id}`;
     await audit(sql, actor, 'update', 'page_sections', input.id, before, values);
     return input.id;
   }
   const [{ max }] = await sql`select coalesce(max(sort_order), -1)::int as max from page_sections where page = ${input.page}`;
-  const [r] = await sql`insert into page_sections ${sql({ ...values, sortOrder: max + 1, createdBy: actor.id } as any)} returning id`;
+  const [r] = await sql`insert into page_sections ${sql({ ...values, extra: sql.json({ textInImage: input.textInImage }), sortOrder: max + 1, createdBy: actor.id } as any)} returning id`;
   await audit(sql, actor, 'create', 'page_sections', r.id as string, null, values);
   return r.id as string;
 }

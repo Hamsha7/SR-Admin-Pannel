@@ -8,7 +8,12 @@ export async function createAuthUserWithServiceRole(email: string, password: str
   if (error && /already/i.test(error.message)) {
     const list = await admin.auth.admin.listUsers({ perPage: 1000 });
     const u = list.data.users.find((x) => x.email?.toLowerCase() === email.toLowerCase());
-    if (u) return u.id;
+    if (u) {
+      // Existing user: set the given password, so admin:create also works as "reset this admin's password".
+      const upd = await admin.auth.admin.updateUserById(u.id, { password, email_confirm: true });
+      if (upd.error) throw new Error(upd.error.message);
+      return u.id;
+    }
   }
   if (error || !data.user) throw new Error(error?.message ?? 'createUser failed');
   return data.user.id;
